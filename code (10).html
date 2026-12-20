@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Битва 7TV смайлов</title>
+<style>
+@font-face{
+  font-family:"Glasstown NBP";
+  src:url("./GlasstownNbpRegular-RyMM.ttf") format("truetype");
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:"Opirus Opik";
+  src:url("./OpirusOpikRegular-RgDv.ttf") format("truetype");
+  font-weight:400;font-style:normal;font-display:swap;
+}
+:root{
+  --accent:#4de3f2;
+  --accent-ink:#06181b;
+  --bg:#0d0f0b;
+  --bg-soft:#11140e;
+  --panel:#171a13;
+  --panel-2:#1d2117;
+  --panel-3:#232819;
+  --line:#2b3125;
+  --line-2:#3a4132;
+  --text:#eef2e6;
+  --muted:#98a18a;
+  --muted-2:#727c66;
+  --danger:#ff6b6b;
+  --radius:0px;
+  --radius-sm:0px;
+  --pixel-font:"Glasstown NBP","Opirus Opik","Cascadia Mono","Consolas","Courier New",monospace;
+  --pixel-display:"Opirus Opik","Glasstown NBP","Cascadia Mono","Consolas","Courier New",monospace;
+  --pixel-line:1.42;
+  --ring-c:326.726;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(120,140,90,.10), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font:20px/1.42 var(--pixel-font);
+  letter-spacing:.01em;
+  display:flex;flex-direction:column;
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:none;
+  font-variant-numeric:tabular-nums;
+  font-synthesis:none;
+  text-rendering:geometricPrecision;
+}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums;line-height:var(--pixel-line)}
+h1,h2,.brand-title,.timer-value,#timer-value,.champ-name{font-family:var(--pixel-display);font-weight:700;letter-spacing:0}
+.modal-title,.modal-text,.settings-head h2,.round-title,.label,.hint{display:block;font-variant-numeric:tabular-nums}
+#timer-value,.cv-count,.cv-pct,.fighter .votes b,.lobby-count,.round-title,.btn,.modal-title,.modal-text{font-variant-numeric:tabular-nums}
+
+img{display:block;max-width:100%;image-rendering:pixelated}
+.hidden{display:none!important}
+::selection{background:color-mix(in srgb, var(--accent) 35%, transparent);color:#fff}
+
+/* ---------------- header ---------------- */
+.topbar{
+  flex:none;display:flex;align-items:center;gap:12px;
+  padding:11px clamp(12px,2.7vw,28px);
+  border-bottom:3px solid var(--line);
+  background:var(--bg-soft);
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{
+  width:38px;height:32px;flex:none;
+  display:grid;place-items:center;background:none;color:var(--accent);
+  filter:drop-shadow(2px 2px 0 rgba(0,0,0,.8));
+}
+.brand-mark svg{width:32px;height:32px;display:block;fill:currentColor;image-rendering:pixelated}
+.brand-text{min-width:0}
+.brand-title{font-size:18px;line-height:22px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.brand-sub{font-size:14px;line-height:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);white-space:nowrap}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:9px;min-width:0}
+.kicker,.cmd-chip,.fighter .badge,.rules .num,.cv-hint kbd,.cmd-chip kbd{border-radius:0;overflow:hidden}
+#chat-chip,#match-chip,#lobby-chip{height:31px;min-height:31px;padding:0 12px;font-size:16px;line-height:22px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;min-height:34px;height:auto;padding:6px 14px;
+  border-radius:0;border:2px solid var(--line);background:var(--panel);
+  box-shadow:2px 2px 0 #000;font-size:16px;line-height:22px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;
+}
+.chip .dot{width:7px;height:7px;border-radius:0;background:var(--muted-2);flex:none}
+.chip.is-online{color:var(--text);border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+.chip.is-online .dot{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)}
+.chip.is-warn{color:#ffd27a;border-color:#5c4a1f}
+.chip.is-warn .dot{background:#ffb84d}
+.chip.is-error{color:#ffb3b3;border-color:#5c2626}
+.chip.is-error .dot{background:var(--danger)}
+.chip-sound{cursor:pointer;background:var(--panel);color:var(--muted);font-weight:700;transition:transform 80ms steps(2, end),opacity 80ms steps(2, end),border-color .15s steps(2, end),color .15s steps(2, end)}
+.chip-sound:hover{border-color:var(--line-2);color:var(--text)}
+.chip-sound:active{transform:translateY(2px);box-shadow:none;opacity:.85}
+.chip-sound[aria-pressed="false"]{color:var(--muted-2);opacity:.7}
+.chip-sound[aria-pressed="true"]{color:color-mix(in srgb, var(--accent) 70%, #fff 30%);border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+.sound-range{
+  width:72px;height:9px;accent-color:var(--accent);cursor:pointer;
+  background:var(--panel-3);border:2px solid var(--line);border-radius:0;
+  box-shadow:2px 2px 0 #000;
+}
+.sound-range:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------------- buttons ---------------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:41px;height:auto;padding:8px 16px;border-radius:0;
+  border:2px solid var(--line-2);background:var(--panel-2);
+  box-shadow:3px 3px 0 #000;
+  color:var(--text);font-weight:700;font-size:18px;line-height:23px;cursor:pointer;text-align:center;text-indent:0;
+  font-variant-numeric:tabular-nums;
+  transition:background .15s steps(2, end),border-color .15s steps(2, end),transform 80ms steps(2, end),opacity 80ms steps(2, end),color .15s steps(2, end),box-shadow 80ms steps(2, end);
+  white-space:nowrap;
+}
+.btn:hover:not(:disabled){background:var(--panel-3);border-color:#4a5340}
+.btn:active:not(:disabled){transform:translateY(2px);opacity:.86;box-shadow:0 0 0 #000}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{
+  background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700;
+  box-shadow:3px 3px 0 color-mix(in srgb, var(--accent) 45%, #000 55%);
+}
+.btn-primary:hover:not(:disabled){background:color-mix(in srgb, var(--accent) 88%, #fff 12%);border-color:var(--accent)}
+.btn-ghost{background:transparent;border-color:var(--line);box-shadow:3px 3px 0 #000}
+.btn-ghost:hover:not(:disabled){background:var(--panel)}
+.btn-lg{min-height:48px;height:auto;padding:10px 18px;border-radius:0;font-size:20px;line-height:25px}
+.btn-block{width:100%}
+.pixel-pressed{animation:pixel-pressed 120ms steps(2, end)!important}
+@keyframes pixel-pressed{
+  0%{transform:translateY(0);opacity:1}
+  40%,60%{transform:translateY(2px);opacity:.82}
+  100%{transform:translateY(0);opacity:1}
+}
+
+/* ---------------- inputs ---------------- */
+.field{display:flex;flex-direction:column;gap:6px}
+.label{font-size:16px;line-height:22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);padding:3px 5px;text-indent:0}
+.hint{font-size:15px;line-height:21px;color:var(--muted-2);padding:3px 5px;text-indent:0}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap .prefix{position:absolute;left:12px;color:var(--muted-2);pointer-events:none;font-weight:700}
+input[type=text],input[type=number]{
+  width:100%;min-height:43px;height:auto;border-radius:0;border:2px solid var(--line);
+  background:var(--panel-2);padding:8px 14px;color:var(--text);font-size:18px;line-height:23px;
+  box-shadow:2px 2px 0 #000;
+  transition:border-color .15s steps(2, end),box-shadow .15s steps(2, end);
+}
+input[type=text]::placeholder{color:#5f6857}
+input:focus{outline:none;border-color:color-mix(in srgb, var(--accent) 60%, var(--line));box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent)}
+.input-wrap input{padding:8px 14px}
+
+/* segmented */
+.seg{display:flex;gap:8px;padding:6px;border-radius:0;border:2px solid var(--line);background:var(--panel-2);box-shadow:2px 2px 0 #000}
+.seg button{
+  flex:1;min-height:36px;height:auto;padding:6px 12px;gap:8px;border:0;border-radius:0;background:transparent;
+  color:var(--muted);font-weight:700;font-size:17px;line-height:22px;cursor:pointer;font-variant-numeric:tabular-nums;
+  transition:background .15s steps(2, end),color .15s steps(2, end),transform 80ms steps(2, end),opacity 80ms steps(2, end);
+}
+.seg button:hover:not(:disabled){background:var(--panel-3);color:var(--text)}
+.seg button:active:not(:disabled){transform:translateY(2px);opacity:.86}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+
+/* toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:0;border:2px solid var(--line);background:var(--panel-2);box-shadow:2px 2px 0 #000}
+.toggle-row .t-main{font-weight:700;font-size:18px;line-height:23px}
+.toggle-row .t-sub{font-size:15px;line-height:21px;color:var(--muted-2);margin-top:2px}
+.switch{position:relative;flex:none;width:46px;height:27px;border-radius:0;border:2px solid var(--line-2);background:var(--panel-3);cursor:pointer;box-shadow:2px 2px 0 #000;transition:background 80ms steps(2, end),border-color 80ms steps(2, end),transform 80ms steps(2, end),opacity 80ms steps(2, end)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:0;background:#cfd6c4;transition:transform 80ms steps(2, end),background 80ms steps(2, end)}
+.switch:active{transform:translateY(2px);opacity:.86;box-shadow:0 0 0 #000}
+.switch[aria-checked="true"]{background:color-mix(in srgb, var(--accent) 35%, var(--panel-3));border-color:var(--accent)}
+.switch[aria-checked="true"]::after{transform:translateX(19px);background:var(--accent)}
+.switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------------- layout ---------------- */
+main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+.screen{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:16px;padding:16px;margin-inline:auto}
+
+/* ---------------- setup ---------------- */
+#screen-setup{overflow-y:auto;padding:16px;gap:16px;justify-content:center}
+.setup-grid{
+  width:100%;max-width:1080px;margin-inline:auto;margin-block:auto;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,.9fr);
+  gap:22px;align-items:center;
+}
+.hero{padding-top:2px;min-width:0;max-width:44ch}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;min-height:30px;height:auto;padding:5px 12px;border-radius:0;
+  border:2px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  background:color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow:2px 2px 0 #000;
+  color:color-mix(in srgb, var(--accent) 85%, #fff 15%);
+  font-size:14px;line-height:18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+}
+.hero h1{
+  margin:10px 0 8px;font-size:46px;line-height:50px;letter-spacing:0;font-weight:700;
+}
+.hero h1 .accent{color:var(--accent)}
+.hero .lead{max-width:38ch;color:var(--muted);font-size:18px;line-height:24px}
+.rules{list-style:none;margin:14px 0 0;display:flex;flex-direction:column;gap:8px;max-width:42ch}
+.rules li{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:17px;line-height:23px}
+.rules .num{
+  flex:none;width:24px;height:24px;margin-top:1px;border-radius:0;display:grid;place-items:center;
+  border:2px solid var(--line-2);background:var(--panel);color:var(--accent);
+  box-shadow:2px 2px 0 #000;
+  font-family:var(--pixel-display);font-size:14px;font-weight:700;line-height:1;
+}
+.rules b{color:var(--text);font-weight:700}
+.cmd-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cmd-chip{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:0;
+  border:2px solid var(--line);background:var(--panel);box-shadow:2px 2px 0 #000;font-size:16px;line-height:20px;color:var(--muted);
+}
+.cmd-chip kbd{
+  display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:0;
+  background:var(--accent);color:var(--accent-ink);font:700 14px/1 var(--pixel-display);font-family:var(--pixel-display);
+}
+
+.card{
+  background:linear-gradient(180deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 92%, #000 8%) 100%);
+  border:2px solid var(--line);border-radius:0;
+  box-shadow:5px 5px 0 #000;padding:12px 16px;
+}
+.settings{padding:14px 18px;display:flex;flex-direction:column;gap:10px;position:static;align-self:center;width:100%;max-width:520px;margin-inline:auto}
+.settings-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 5px}
+.settings-head h2{font-size:25px;font-weight:700;letter-spacing:0;line-height:30px}
+.settings-head .meta{font-size:16px;line-height:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:700}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.divider{height:2px;background:var(--line);margin:3px 0}
+.form-status{min-height:22px;font-size:16px;color:var(--muted-2);line-height:22px;padding:3px 5px}
+.form-status.is-error{color:#ff9b9b}
+.form-status.is-ok{color:color-mix(in srgb, var(--accent) 80%, #fff 20%)}
+
+/* ---------------- arena ---------------- */
+#screen-arena{
+  position:relative;
+  width:100%;max-width:100%;
+  padding:16px;
+  gap:16px;align-items:center;justify-content:flex-start;
+  overflow-x:hidden;
+}
+.arena{
+  position:relative;
+  z-index:1;
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:16px;
+  width:min(1120px,100%);max-width:100%;
+  margin-left:auto;margin-right:auto;align-self:center;
+}
+.arena-content{
+  display:flex;flex-direction:column;align-items:stretch;gap:16px;
+  position:relative;z-index:1;
+  transition:filter .2s steps(4, end),opacity .2s steps(4, end);
+}
+#screen-arena.is-paused-anim .arena-content{
+  filter:blur(4px) grayscale(1);
+  opacity:.78;
+}
+#screen-arena.is-pause-closing .arena-content{
+  filter:blur(0px) grayscale(0);
+  opacity:1;
+}
+.pause-backdrop{
+  position:fixed;inset:0;z-index:20;
+  background:rgba(5,7,4,.36);
+  pointer-events:none;
+  animation:coin-overlay-in .2s steps(4, end) both;
+}
+.pause-backdrop.is-closing{
+  animation:coin-overlay-out .2s steps(4, end) both;
+}
+.arena-head{
+  position:relative;z-index:30;
+  width:100%;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.round-title{font-size:23px;line-height:29px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);padding:5px 8px;text-indent:0}
+.round-title b{color:var(--text);letter-spacing:0}
+.arena-head .right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+
+.under-bar-slot{
+  position:relative;z-index:30;
+  min-height:43px;
+  width:100%;
+  margin:-4px auto 0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  justify-items:center;
+  pointer-events:none;
+}
+.under-bar-slot .btn-arena{
+  grid-column:2;
+  justify-self:center;
+  pointer-events:auto;
+}
+.btn-sm{min-height:36px;height:auto;padding:8px 14px;border-radius:0;font-size:17px;line-height:22px;font-weight:700;letter-spacing:.01em}
+.btn-sm:disabled{opacity:.45;cursor:not-allowed}
+.btn-arena{
+  min-height:43px;height:auto;padding:10px 18px;border-radius:0;gap:8px;
+  font-size:18px;line-height:23px;font-weight:700;letter-spacing:.01em;
+  color:var(--text);border-color:var(--line-2);background:var(--panel-2);
+  box-shadow:4px 4px 0 #000;
+}
+.btn-arena:active:not(:disabled){transform:translateY(2px);box-shadow:0 0 0 #000}
+.btn-arena:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn-arena:not(:disabled):hover{border-color:color-mix(in srgb, var(--accent) 60%, var(--line-2));background:var(--panel-3)}
+.btn-arena.is-resuming{
+  background:var(--panel-2);
+  border-color:var(--accent);
+  color:var(--accent);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent),4px 4px 0 #000;
+}
+.btn-arena-finish:not(:disabled):hover{
+  color:#ffd9d9;border-color:#8f3a3a;
+  background:color-mix(in srgb, var(--danger) 16%, var(--panel-2));
+  box-shadow:4px 4px 0 color-mix(in srgb, var(--danger) 45%, #000 55%);
+}
+.btn-exit-top{min-height:36px;height:auto;padding:8px 14px;border-radius:0;gap:8px;font-size:17px;line-height:22px;font-weight:700;white-space:nowrap}
+.ring-col{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}
+.ring-col .btn-arena{white-space:nowrap;padding:10px 18px;gap:8px}
+
+.stage{
+  flex:0 0 auto;min-height:0;display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;justify-content:center;justify-items:stretch;
+  gap:clamp(10px,1.8vw,20px);
+  width:100%;margin-inline:auto;
+}
+.fighter{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  min-height:min(40vh,315px);padding:12px 16px;
+  border:2px solid var(--line);border-radius:0;
+  background:radial-gradient(120% 100% at 50% 0%, var(--panel-2) 0%, var(--panel) 70%);
+  box-shadow:5px 5px 0 #000;
+  text-align:center;cursor:default;
+  transition:border-color .2s steps(2, end),box-shadow .2s steps(2, end),transform 80ms steps(2, end),opacity .2s steps(2, end);
+}
+.fighter.is-clickable{cursor:pointer}
+.fighter.is-clickable:hover{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));transform:translateY(-2px)}
+.fighter.is-clickable:active{transform:translateY(2px);box-shadow:0 0 0 #000}
+.fighter .badge{
+  position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:0;
+  display:grid;place-items:center;font-family:var(--pixel-display);font-weight:700;font-size:16px;
+  border:2px solid var(--line-2);background:var(--panel-3);color:var(--muted);
+  box-shadow:2px 2px 0 #000;
+}
+.fighter.a .badge{border-color:color-mix(in srgb, var(--accent) 50%, var(--line));color:var(--accent)}
+.fighter .emote{
+  width:clamp(100px,14.5vw,150px);height:clamp(100px,14.5vw,150px);
+  display:grid;place-items:center;
+  filter:drop-shadow(4px 4px 0 rgba(0,0,0,.55));
+}
+.fighter .emote img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;display:block;transition:opacity 80ms steps(2, end)}
+.fighter .emote img.is-loading{opacity:0}
+.fighter .name{font-size:25px;line-height:30px;font-weight:700;letter-spacing:.01em;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.fighter .byline{margin-top:-3px;max-width:100%;font-size:16px;line-height:21px;font-weight:700;letter-spacing:.03em;color:var(--muted-2);white-space:normal;overflow-wrap:anywhere}
+.fighter .byline em{font-style:normal;color:var(--muted);font-weight:700}
+.fighter .votes{display:flex;align-items:baseline;gap:7px;color:var(--muted-2);font-size:16px;line-height:21px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.fighter .votes b{font-size:23px;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:0}
+.card-votes{width:100%;max-width:305px;display:flex;flex-direction:column;gap:7px;margin-top:3px}
+.cv-line{display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;line-height:22px;font-weight:700;color:var(--muted-2)}
+.cv-count{display:inline-flex;align-items:baseline;gap:5px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.cv-count b{font-size:23px;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:0}
+.cv-pct{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;line-height:23px;color:var(--accent)}
+.cv-hint{display:inline-flex;align-items:center;gap:5px;font-size:16px;line-height:21px;color:var(--muted-2);white-space:nowrap}
+.cv-hint kbd{
+  display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:0;
+  border:2px solid color-mix(in srgb, var(--accent) 45%, var(--line-2));
+  background:color-mix(in srgb, var(--accent) 14%, var(--panel-3));
+  color:var(--accent);font:700 15px/1 var(--pixel-display);font-family:var(--pixel-display);
+  box-shadow:2px 2px 0 #000;
+}
+.cv-track{width:100%;height:11px;border-radius:0;background:var(--panel-3);border:2px solid var(--line);box-shadow:2px 2px 0 #000;overflow:hidden}
+.cv-fill{
+  height:100%;width:0;border-radius:0;
+  background:var(--accent);
+  transition:width 120ms steps(4, end);
+}
+.card-votes.b .cv-fill{
+  background:color-mix(in srgb, var(--accent) 72%, #fff 28%);
+}
+.cv-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.fighter.is-winner{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),5px 5px 0 #000}
+.fighter.is-winner .badge{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fighter.is-loser{opacity:.42;filter:grayscale(.6)}
+.fighter .crown{position:absolute;top:10px;right:10px;font-size:21px;opacity:0;transition:opacity 80ms steps(2, end)}
+.fighter.is-winner .crown{opacity:1}
+
+.ring-wrap{position:relative;display:grid;place-items:center;width:clamp(108px,12.5vw,132px);height:clamp(108px,12.5vw,132px);flex:none}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);shape-rendering:crispEdges}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:butt}
+.ring .track{stroke:var(--line)}
+.ring .progress{stroke:var(--accent);stroke-dasharray:var(--ring-c);stroke-dashoffset:0;transition:stroke-dashoffset 120ms steps(4, end),stroke .2s steps(2, end)}
+.ring-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+#timer-value{font-size:28px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
+.ring-label{font-size:15px;line-height:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+.ring-wrap.is-paused .ring .progress{stroke:#ffb84d}
+.coin-note{
+  position:absolute;left:50%;bottom:-32px;transform:translateX(-50%);
+  font-size:16px;line-height:21px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent);white-space:nowrap;opacity:0;transition:opacity .2s steps(2, end);
+}
+.coin-note.show{opacity:1}
+
+.arena-foot{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch;width:100%;margin-inline:auto}
+.pairs{padding:10px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;width:100%;margin-inline:auto}
+.pairs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;line-height:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.pairs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px;max-height:162px;overflow-y:auto;width:100%}
+.pair{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:0;
+  border:2px solid var(--line);background:var(--panel-2);font-size:17px;line-height:22px;color:var(--muted);
+  box-shadow:2px 2px 0 #000;
+  min-width:0;
+}
+.pair .p-side{display:flex;align-items:center;gap:7px;min-width:0}
+.pair .p-thumb{width:20px;height:20px;flex:none;object-fit:contain;border-radius:0;image-rendering:pixelated;display:block}
+.pair .p-check{flex:none;font-size:15px}
+.pair .p-name{white-space:normal;overflow-wrap:anywhere;max-width:118px}
+.pair .p-vs{color:var(--muted-2);font-weight:700;font-size:15px;flex:none}
+.pair.is-current{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));background:color-mix(in srgb, var(--accent) 9%, var(--panel-2));color:var(--text);box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent),2px 2px 0 #000}
+.pair .win{color:var(--accent);font-weight:700}
+.pair .bye{color:var(--muted-2);font-style:italic}
+.controls{display:flex;flex-direction:column;gap:8px;justify-content:flex-end}
+.controls .btn{width:100%;min-width:152px}
+
+/* ---------------- champion ---------------- */
+#screen-champion{padding:16px;align-items:center;justify-content:center;gap:16px;text-align:center}
+.champ-card{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:14px 20px;border-radius:0;
+  border:2px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background:radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 12%, var(--panel)) 0%, var(--panel) 70%);
+  box-shadow:7px 7px 0 #000;
+  max-width:min(486px,92vw);margin-inline:auto;
+}
+.champ-label{font-size:17px;line-height:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:5px 10px}
+.champ-card img{width:clamp(126px,20vw,180px);height:clamp(126px,20vw,180px);object-fit:contain;filter:drop-shadow(7px 7px 0 rgba(0,0,0,.55));image-rendering:pixelated;display:block}
+.champ-name{font-size:28px;line-height:34px;font-weight:700;letter-spacing:0;overflow-wrap:anywhere;padding:5px 10px;text-indent:0}
+.champ-sub{color:var(--muted);font-size:17px;line-height:22px;padding:5px 10px;text-indent:0}
+.champ-actions{display:flex;gap:10px;padding:6px 12px;flex-wrap:wrap;justify-content:center}
+
+/* ---------------- coin toss ---------------- */
+.coin-overlay{
+  position:fixed;inset:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(5,7,4,.82);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  animation:coin-overlay-in .2s steps(4, end) both;
+}
+.coin-overlay.is-closing{animation:coin-overlay-out .2s steps(4, end) both}
+.coin-overlay .coin-box{animation:coin-box-in .26s steps(4, end) both}
+.coin-overlay.is-closing .coin-box{animation:coin-box-out .2s steps(4, end) both}
+@keyframes coin-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes coin-overlay-out{from{opacity:1}to{opacity:0}}
+@keyframes coin-box-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes coin-box-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px)}}
+@keyframes coin-hop{
+  0%{transform:translateY(0) scale(1)}
+  35%{transform:translateY(-14px) scale(1.05)}
+  70%{transform:translateY(0) scale(.98)}
+  85%{transform:translateY(-4px) scale(1.01)}
+  100%{transform:translateY(0) scale(1)}
+}
+.coin-box{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  min-width:min(324px,92vw);max-width:min(432px,92vw);padding:14px 18px;
+  border-radius:0;border:2px solid var(--line-2);
+  background:linear-gradient(180deg,var(--panel-2) 0%,var(--panel) 100%);
+  box-shadow:7px 7px 0 #000;text-align:center;margin-inline:auto;
+}
+.coin-title{font-size:25px;line-height:30px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);padding:5px 10px;text-indent:0}
+.coin-scene{perspective:900px;width:98px;height:98px;display:grid;place-items:center}
+.coin-scene.is-flipping{animation:coin-hop 2.4s cubic-bezier(0.22, 0.85, 0.36, 1) both}
+.coin{
+  position:relative;width:82px;height:82px;transform-style:preserve-3d;
+  will-change:transform;
+  transition:transform 2.4s cubic-bezier(0.14, 0.85, 0.22, 1);
+}
+.coin-face{
+  position:absolute;inset:0;border-radius:0;display:grid;place-items:center;
+  font-size:40px;font-weight:900;color:var(--accent-ink);
+  backface-visibility:hidden;
+  border:3px solid color-mix(in srgb, var(--accent) 55%, #000 45%);
+  background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 80%, #fff 20%), color-mix(in srgb, var(--accent) 75%, #000 25%));
+  box-shadow:inset 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent),4px 4px 0 #000;
+}
+.coin-face.back{transform:rotateY(180deg);background:radial-gradient(circle at 35% 30%, #dfe6d3, #8b957c);color:#1d2117;border-color:#5a6350}
+.coin-result{display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 12px;opacity:0;transform:translateY(6px);transition:opacity .22s ease-out,transform .22s ease-out}
+.coin-result.show{opacity:1;transform:none}
+.coin-result img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.6));image-rendering:pixelated;display:block}
+.coin-result-text{text-align:left;font-size:19px;line-height:24px;font-weight:700}
+.coin-result-text span{display:block;font-size:17px;line-height:22px;font-weight:700;color:var(--muted-2)}
+
+/* ---------------- exit confirm modal ---------------- */
+.modal-overlay{
+  position:fixed;inset:0;z-index:70;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(5,7,4,.82);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  animation:coin-overlay-in .2s steps(4, end) both;
+}
+.modal-overlay.is-closing{animation:coin-overlay-out .2s steps(4, end) both}
+.modal-overlay .modal-box{animation:coin-box-in .26s steps(4, end) both}
+.modal-overlay.is-closing .modal-box{animation:coin-box-out .2s steps(4, end) both}
+.modal-box{
+  display:flex;flex-direction:column;gap:8px;
+  width:min(396px,92vw);padding:14px 18px;
+  border-radius:0;border:2px solid var(--line-2);
+  background:linear-gradient(180deg,var(--panel-2) 0%,var(--panel) 100%);
+  box-shadow:7px 7px 0 #000;margin-inline:auto;
+}
+.modal-title{font-size:23px;line-height:28px;font-family:var(--pixel-display);font-weight:700;letter-spacing:0;padding:5px 8px;text-indent:0}
+.modal-text{font-size:18px;line-height:25px;color:var(--muted);padding:5px 8px;text-indent:0}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:5px;padding:5px 8px;flex-wrap:wrap}
+
+/* ---------------- lobby ---------------- */
+#screen-lobby{padding:16px;align-items:center;justify-content:center;overflow-y:auto;gap:16px}
+.lobby{display:flex;flex-direction:column;gap:16px;width:100%;max-width:1008px;margin-inline:auto}
+.lobby-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lobby-head h2{font-size:25px;font-weight:700;letter-spacing:0;line-height:30px}
+.lobby-head .lobby-sub{font-size:17px;line-height:23px;color:var(--muted)}
+.lobby-status{font-size:17px;line-height:22px;color:var(--muted-2);padding:5px 8px}
+.lobby-status.is-error{color:#ff9b9b}
+.lobby-status.is-ok{color:color-mix(in srgb, var(--accent) 80%, #fff 20%)}
+.lobby-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:54vh;overflow-y:auto;padding-right:2px}
+.lobby-empty{grid-column:1/-1;padding:16px;text-align:center;font-size:17px;line-height:23px;color:var(--muted-2);border:2px dashed var(--line-2);border-radius:0;box-shadow:2px 2px 0 #000}
+.lobby-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:0;border:2px solid var(--line);background:var(--panel-2);box-shadow:3px 3px 0 #000;min-width:0}
+.lobby-thumb{
+  width:72px;height:72px;flex:none;
+  display:grid;place-items:center;padding:4px;
+  border:2px solid var(--line);background:var(--panel);
+  box-shadow:2px 2px 0 #000;
+}
+.lobby-item img{width:62px;height:62px;max-width:100%;max-height:100%;flex:none;object-fit:contain;image-rendering:pixelated;display:block;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55))}
+.lobby-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.lobby-name{font-size:21px;line-height:25px;font-weight:700;color:var(--text);white-space:normal;overflow-wrap:anywhere}
+.lobby-user{font-size:16px;line-height:21px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
+.lobby-del{flex:none;width:32px;height:32px;border-radius:0;border:2px solid var(--line-2);background:var(--panel-3);color:var(--muted);cursor:pointer;font-size:16px;font-weight:700;box-shadow:2px 2px 0 #000;transition:transform 80ms steps(2, end),opacity 80ms steps(2, end),color .15s steps(2, end),border-color .15s steps(2, end)}
+.lobby-del:hover{color:var(--danger);border-color:var(--danger)}
+.lobby-del:active{transform:translateY(2px);opacity:.86;box-shadow:0 0 0 #000}
+.lobby-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lobby-count{font-size:19px;line-height:24px;font-weight:700}
+.lobby-count b{color:var(--accent)}
+.lobby-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------------- responsive ---------------- */
+@media (max-width:980px){
+  .setup-grid{grid-template-columns:1fr;gap:16px}
+  .hero{max-width:none}
+  .settings{position:static}
+}
+@media (max-width:760px){
+  .stage{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "ring ring";row-gap:14px}
+  .fighter.a{grid-area:a}
+  .fighter.b{grid-area:b}
+  .ring-col{grid-area:ring;justify-self:center;margin-top:2px}
+  .coin-note{bottom:-22px}
+  .fighter{min-height:190px;padding:10px 14px;gap:8px}
+  .arena-foot{grid-template-columns:1fr}
+  .controls{flex-direction:row;flex-wrap:wrap}
+  .controls .btn{flex:1;min-width:0}
+  .pairs-list{max-height:none}
+  .brand-sub{display:none}
+  .lobby-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .topbar{padding:9px 12px;gap:7px}
+  .topbar-right{gap:5px}
+  .chip{min-height:32px;height:auto;padding:6px 12px;gap:7px;font-size:15px}
+  .sound-range{width:52px}
+  .btn{min-height:38px;height:auto;padding:8px 14px;gap:8px;font-size:17px;line-height:22px}
+  .two-col{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><svg viewBox="0 0 300 300" fill="currentColor" aria-hidden="true"><path d="M45,60c12.21-.39,24.42-.7,36.64-.88c5.68-.09,11.35-.21,17.02-.4c5.48-.19,10.95-.29,16.43-.33c2.09-.03,4.18-.1,6.26-.19c15.89-.67,15.89-.67,20.48,3.44c3.21,4.06,5.32,8.5,7.27,13.26c1.32,3.08,3.01,5.81,4.76,8.66c1.15,1.96,2.3,3.92,3.45,5.88c.58,.98,1.16,1.97,1.76,2.98c1.13,1.93,2.25,3.87,3.34,5.82C164,101,164,101,165.73,103.56c1.58,2.53,2.65,4.52,3.27,7.44c-1.08,4.15-3.29,7.35-5.69,10.88c-1.34,2.12-2.68,4.24-4.01,6.37c-.36,.55-.36,.55-2.15,3.34c-3.23,5.06-6.15,10.3-9.09,15.52c-1.68,2.97-3.36,5.92-5.05,8.87c-.34,.59-.67,1.17-1.01,1.78c-5.35,9.36-10.75,18.68-16.14,28.01c-1.88,3.27-3.76,6.53-5.64,9.79c-3.74,6.48-7.48,12.96-11.22,19.44c-.33,.57-.33,.57-1.99,3.44c-1.93,3.36-3.88,6.71-5.82,10.06c-.6,1.03-1.19,2.06-1.8,3.11c-.55,.95-1.1,1.89-1.66,2.86c-.48,.83-.96,1.66-1.46,2.51C95,239,95,239,93,241c-2.51,.29-4.9,.45-7.42,.51c-.37,.01-.37,.01-2.24,.06c-1.56,.03-3.12,.06-4.69,.08c-1.59,.02-3.19,.07-4.78,.14c-13.21,.56-13.21,.56-17.17-2.66c-1.54-2.32-2.64-4.55-3.7-7.13c-.64-.95-1.28-1.91-1.93-2.89c-.5-.78-1-1.56-1.51-2.36c-.51-.79-1.03-1.58-1.56-2.39c-1.27-3.01-.86-4.24,0-7.36c1.27-2.57,1.27-2.57,2.89-5.33c.6-1.04,1.2-2.07,1.82-3.13c.65-1.11,1.3-2.21,1.98-3.35c.68-1.17,1.36-2.34,2.04-3.51c1.75-2.99,3.51-5.98,5.26-8.97c2.66-4.52,5.3-9.05,7.95-13.58c.57-.98,1.13-1.95,1.72-2.95c5.15-8.82,10.22-17.69,15.28-26.56c5.45-9.56,10.94-19.1,16.45-28.62c.59-1.03,1.18-2.05,1.79-3.1c.26-.45,.26-.45,1.58-2.73c.78-1.37,1.53-2.76,2.24-4.17c-.85,.04-1.71,.08-2.58,.13c-8.08,.38-16.15,.67-24.23,.85c-4.16,.1-8.3,.24-12.45,.45c-26.7,1.36-26.7,1.36-33.39-3.26C32.03,104.5,28.58,98.43,28,92c1.13-4.52,3.13-8.26,5.48-12.27c.33-.57,.66-1.14,1-1.73c1.04-1.79,2.09-3.58,3.15-5.37c.71-1.23,1.42-2.46,2.14-3.68C41.5,65.96,43.25,62.98,45,60Z"/><path d="M179,129c2.61,2.36,4.19,4.84,5.89,7.9c.54,.97,1.08,1.94,1.64,2.94c.57,1.02,1.14,2.04,1.72,3.1c1.16,2.08,2.33,4.17,3.5,6.26c.56,1,1.11,2,1.69,3.03c2.42,4.3,4.94,8.53,7.49,12.76C202,167,202,167,202,169c.66,0,1.32,0,2,0c.24-.83,.47-1.66,.72-2.51c1.79-4.89,4.4-9.12,7.18-13.51c2.43-3.9,4.36-7.47,5.72-11.87c1.81-5.19,3.52-9.21,8.38-12.11c11.05-3.03,25.04-3.89,36,0c5.97,4.06,8.61,10.06,10.68,16.8c.67,4.59-1.41,7.78-3.6,11.72c-.61,1.1-1.21,2.19-1.84,3.31c-.66,1.18-1.33,2.36-1.99,3.55c-.68,1.22-1.37,2.44-2.05,3.67c-4.64,8.28-9.41,16.49-14.27,24.65c-4.32,7.24-8.54,14.55-12.74,21.86C222.32,238.68,222.32,238.68,220,241c-4.75,.39-9.51,.49-14.27,.57c-1.6,.04-3.21,.09-4.81,.16c-13.15,.59-13.15,.59-17.1-2.36c-1.61-2.37-2.7-4.73-3.82-7.37c-1.09-1.9-2.21-3.78-3.34-5.65c-1.85-3.22-3.69-6.45-5.53-9.68c-.66-1.16-1.33-2.33-2-3.49c-.33-.59-.67-1.18-1.01-1.78c-2.09-3.65-4.23-7.27-6.41-10.86c-1.43-2.36-2.84-4.72-4.25-7.09c-1.01-1.67-2.03-3.33-3.06-5c-.61-1.02-1.22-2.04-1.84-3.09c-.54-.89-1.09-1.79-1.65-2.7c-1.22-3.57-.41-5.27,1.09-8.66c1.35-2.46,2.73-4.86,4.19-7.25c.89-1.48,1.78-2.97,2.67-4.46c.49-.82,.98-1.65,1.49-2.5c1.88-3.19,3.73-6.4,5.58-9.61c.33-.59,.67-1.18,1.02-1.78c1.35-2.37,2.71-4.74,4.06-7.11c.95-1.67,1.91-3.34,2.87-5c.55-.98,1.1-1.95,1.67-2.95C177,131,177,131,179,129Z"/><path d="M162,60c7.63-.44,15.26-.78,22.9-.98c3.55-.1,7.09-.24,10.64-.45c22.8-1.36,22.8-1.36,28.88,3.28c4.19,4.83,7.45,10.8,8.58,17.15c-.54,4.2-2.02,7.21-4.09,10.89c-.62,1.1-1.24,2.2-1.88,3.34c-.65,1.14-1.3,2.28-1.97,3.46c-.65,1.16-1.3,2.33-1.96,3.49c-4.82,8.54-4.82,8.54-7.1,10.82c-4.18,.73-8.39,.79-12.62,.94c-1.17,.1-2.33,.2-3.53,.3c-3.67,.11-6.38-.04-9.85-1.24c-3.16-3.33-5.11-7.02-7.07-11.12c-1.23-2.48-2.62-4.86-4.02-7.24c-1.05-1.79-2.08-3.59-3.11-5.39c-.33-.6-.67-1.2-1.02-1.81c-.34-.6-.68-1.2-1.03-1.81c-1.04-1.84-2.09-3.67-3.13-5.51c-.98-1.71-1.95-3.42-2.92-5.14c-1.37-2.4-2.77-4.77-4.18-7.14C162,63,162,63,162,60Z"/></svg></div>
+    <div class="brand-text">
+      <div class="brand-title">Битва смайлов</div>
+      <div class="brand-sub">7TV · Twitch chat</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="chip" id="chat-chip"><span class="dot"></span><span id="chat-chip-text">чат: офлайн</span></span>
+    <button class="chip chip-sound" id="btn-sound" type="button" aria-pressed="true" title="Звук интерфейса"><span aria-hidden="true">🔊</span><span id="sound-label">Звук</span></button>
+    <input class="sound-range" id="sound-range" type="range" min="0" max="100" step="1" value="70" aria-label="Громкость звуков" title="Громкость звуков">
+  </div>
+</header>
+
+<main>
+  <!-- ============ SETUP ============ -->
+  <section class="screen" id="screen-setup">
+    <div class="setup-grid">
+      <div class="hero">
+        <span class="kicker">Интерактив для стрима</span>
+        <h1>Битва<br><span class="accent">7TV смайлов</span></h1>
+        <p class="lead">Смайлы выходят парами на выбывание — чат голосует цифрами до финала.</p>
+        <ul class="rules">
+          <li><span class="num">1</span><span>Укажи канал и сетку — <b>7TV</b> и чат подключатся сами.</span></li>
+          <li><span class="num">2</span><span>Чат пишет <b>1</b> или <b>2</b>; голос можно менять до конца таймера.</span></li>
+          <li><span class="num">3</span><span>Больше голосов — проход дальше; при ничьей — <b>монетка</b>.</span></li>
+        </ul>
+        <div class="cmd-chips">
+          <span class="cmd-chip"><kbd id="chip-a">1</kbd><span>левый смайл</span></span>
+          <span class="cmd-chip"><kbd id="chip-b">2</kbd><span>правый смайл</span></span>
+        </div>
+      </div>
+
+      <form class="card settings" id="form-setup" novalidate>
+        <div class="settings-head">
+          <h2>Параметры</h2>
+          <span class="meta">Раунд</span>
+        </div>
+
+        <div class="field">
+          <label class="label" for="in-channel">Twitch-канал</label>
+          <div class="input-wrap">
+            <input id="in-channel" type="text" placeholder="например, xqc" autocomplete="off" spellcheck="false" maxlength="40">
+          </div>
+          <span class="hint">Нужен активный 7TV-сет канала. Регистр и «#» не важны.</span>
+        </div>
+
+        <div class="field">
+          <span class="label">Смайлов в сетке</span>
+          <div class="seg" id="seg-size" role="group" aria-label="Количество смайлов">
+            <button type="button" data-size="4">4</button>
+            <button type="button" data-size="8">8</button>
+            <button type="button" data-size="16">16</button>
+            <button type="button" data-size="32">32</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="in-seconds">Голосование, сек</label>
+          <input id="in-seconds" type="number" min="5" max="300" step="5" value="30" inputmode="numeric">
+        </div>
+
+        <div class="field">
+          <span class="label">Источник смайлов</span>
+          <div class="seg" id="seg-source" role="group" aria-label="Источник смайлов">
+            <button type="button" data-source="channel">Из сета канала</button>
+            <button type="button" data-source="chat">Из чата (!7tv)</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="t-main">Демо без чата</div>
+            <div class="t-sub">Встроенный набор 7TV-смайлов, голос — клик по карточке</div>
+          </div>
+          <button class="switch" id="sw-demo" type="button" role="switch" aria-checked="false" aria-label="Демо без чата"></button>
+        </div>
+
+        <div class="divider"></div>
+
+        <button class="btn btn-primary btn-lg btn-block" id="btn-start" type="submit">Запустить турнир</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ ARENA ============ -->
+  <section class="screen hidden" id="screen-arena">
+    <div class="arena">
+      <div class="pause-backdrop hidden" id="pause-backdrop" aria-hidden="true"></div>
+      <div class="arena-head">
+        <div class="round-title" id="round-title">Раунд</div>
+        <div class="right">
+          <span class="chip" id="match-chip"><span class="dot"></span><span id="match-chip-text">матч</span></span>
+          <button class="btn btn-ghost btn-exit-top" id="btn-exit" type="button">Выйти в настройки</button>
+        </div>
+      </div>
+
+      <div class="under-bar-slot">
+        <button class="btn btn-ghost btn-arena" id="btn-pause" type="button" disabled>Пауза</button>
+      </div>
+
+      <div class="arena-content">
+        <div class="stage">
+          <article class="fighter a" id="fighter-a" aria-label="Смайл 1">
+            <span class="badge">1</span>
+            <span class="crown" aria-hidden="true">👑</span>
+            <div class="emote"><img id="img-a" alt=""></div>
+            <div class="name" id="name-a">—</div>
+            <div class="byline" id="byline-a"></div>
+            <div class="card-votes">
+              <div class="cv-line">
+                <span class="cv-count"><b id="votes-a">0</b><span id="votes-label-a">голосов</span></span>
+                <span class="cv-pct" id="pct-a">50%</span>
+                <span class="cv-hint"><span>чат</span> <kbd>1</kbd></span>
+              </div>
+              <div class="cv-track" aria-hidden="true"><div class="cv-fill" id="bar-a"></div></div>
+              <span class="cv-sr" id="cnt-a">0 голосов</span>
+            </div>
+          </article>
+
+          <div class="ring-col">
+            <div class="ring-wrap" id="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="track" cx="60" cy="60" r="52"></circle>
+                <circle class="progress" id="ring-progress" cx="60" cy="60" r="52"></circle>
+              </svg>
+              <div class="ring-center">
+                <span id="timer-value">30</span>
+                <span class="ring-label" id="timer-label">сек</span>
+              </div>
+              <div class="coin-note" id="coin-note">монетка</div>
+            </div>
+            <button class="btn btn-arena btn-arena-finish" id="btn-finish" type="button" disabled>Завершить раунд</button>
+          </div>
+
+          <article class="fighter b" id="fighter-b" aria-label="Смайл 2">
+            <span class="badge">2</span>
+            <span class="crown" aria-hidden="true">👑</span>
+            <div class="emote"><img id="img-b" alt=""></div>
+            <div class="name" id="name-b">—</div>
+            <div class="byline" id="byline-b"></div>
+            <div class="card-votes b">
+              <div class="cv-line">
+                <span class="cv-count"><b id="votes-b">0</b><span id="votes-label-b">голосов</span></span>
+                <span class="cv-pct" id="pct-b">50%</span>
+                <span class="cv-hint"><span>чат</span> <kbd>2</kbd></span>
+              </div>
+              <div class="cv-track" aria-hidden="true"><div class="cv-fill" id="bar-b"></div></div>
+              <span class="cv-sr" id="cnt-b">0 голосов</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="arena-foot">
+          <div class="card pairs">
+            <div class="pairs-head"><span>Пары раунда</span><span id="pairs-progress">0/0</span></div>
+            <div class="pairs-list" id="pairs-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOBBY (!7tv) ============ -->
+  <section class="screen hidden" id="screen-lobby">
+    <div class="lobby">
+      <div class="lobby-head">
+        <div>
+          <h2>Лобби смайлов</h2>
+          <div class="lobby-sub">Пишите в чат <b>!7tv имя_смайла</b> — смайлы из сета канала и глобального сета 7TV</div>
+        </div>
+        <span class="chip" id="lobby-chip"><span class="dot"></span><span id="lobby-chip-text">чат</span></span>
+      </div>
+      <div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+        <div class="lobby-foot">
+          <div class="lobby-count" id="lobby-count">Слоты: <b>0</b> / 8</div>
+          <div class="lobby-actions">
+            <button class="btn btn-primary" id="btn-lobby-start" type="button" disabled>Запустить турнир</button>
+            <button class="btn btn-ghost" id="btn-lobby-cancel" type="button">Отмена</button>
+          </div>
+        </div>
+        <div class="lobby-status" id="lobby-status" role="status" aria-live="polite"></div>
+        <div class="divider"></div>
+        <div class="lobby-grid" id="lobby-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHAMPION ============ -->
+  <section class="screen hidden" id="screen-champion">
+    <div class="champ-card">
+      <span class="champ-label">Чемпион турнира</span>
+      <img id="img-c" alt="">
+      <div class="champ-name" id="name-c">—</div>
+      <div class="champ-sub" id="sub-c"></div>
+      <div class="champ-actions">
+        <button class="btn btn-primary" id="btn-again" type="button">Ещё турнир</button>
+        <button class="btn btn-ghost" id="btn-to-setup" type="button">В настройки</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="coin-overlay hidden" id="coin-overlay" role="dialog" aria-modal="true" aria-label="Ничья — бросок монетки">
+  <div class="coin-box">
+    <div class="coin-title">Ничья</div>
+    <div class="coin-scene" id="coin-scene">
+      <div class="coin" id="coin">
+        <div class="coin-face front">1</div>
+        <div class="coin-face back">2</div>
+      </div>
+    </div>
+    <div class="coin-result" id="coin-result">
+      <img id="coin-img" alt="">
+      <div class="coin-result-text"><span id="coin-side-label"></span><span id="coin-winner-name"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="exit-overlay" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+  <div class="modal-box">
+    <div class="modal-title" id="exit-title">Выйти в настройки?</div>
+    <p class="modal-text">Текущий турнир будет завершён: пары, раунды и голоса сбросятся. Продолжить?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-exit-cancel" type="button">Отмена</button>
+      <button class="btn btn-primary" id="btn-exit-confirm" type="button">Выйти</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   Константы
+   ========================================================= */
+const IRC_URL = "wss://irc-ws.chat.twitch.tv:443";
+const TV_BASES = ["https://api.7tv.app/v3", "https://7tv.app/v3"];
+const CDN = id => "https://cdn.7tv.app/emote/" + id;
+const LS_SETTINGS = "battle7tv:settings:v1";
+const RING_C = 326.726;
+
+/* Встроенный набор: реальные глобальные смайлы 7TV (для демо-режима). */
+const DEMO_EMOTES = [
+  { id: "01FHPDFPMG000DWASEV07BSCYM", name: "SteerR", animated: true },
+  { id: "01FAKVAFMR0002EV4FV3363QF2", name: "gachiGASM", animated: false },
+  { id: "01GF45RANR000BJ4F8N4T65B56", name: "BasedGod", animated: false },
+  { id: "01GCVYQFF00002V2TK95VWTGZJ", name: "FeelsDankMan", animated: false },
+  { id: "01GFB08JM800048HXB8RN3PMP7", name: "GuitarTime", animated: true },
+  { id: "01F6SNN2NG00084KDG590K6YRK", name: "WAYTOODANK", animated: true },
+  { id: "01FKXHN0JR0008TM5NY9QEGD84", name: "PartyParrot", animated: true },
+  { id: "01FA841T9R000F2KCFA5ASYWAG", name: "AYAYA", animated: false },
+  { id: "01GF404SJ00003T6Y8KR7ZM4MK", name: "RoxyPotato", animated: false },
+  { id: "01GG6EVR5R000B459ANBH4M6FV", name: "Stare", animated: false },
+  { id: "01GGAMJWSG0001NC1SF5SDCFW9", name: "ppL", animated: false },
+  { id: "01GGAKCS280008AF0TWTNXK2SH", name: "FeelsWeirdMan", animated: false },
+  { id: "01GGAKN5M000098X2GFGCJZ597", name: "RebeccaBlack", animated: false },
+  { id: "01GGA4YJ1R000BT5S1SGB5R6SH", name: "AlienDance", animated: true },
+  { id: "01GGADZG4R000CAJR0D0T9BH4T", name: "ApuApustaja", animated: false },
+  { id: "01GCW60HF80003A7ECGBKF859Y", name: "peepoHappy", animated: false },
+  { id: "01G9AGGDRG0006S00GNJ9A7QGV", name: "TeaTime", animated: true },
+  { id: "01GG9WP44G000FWPXTYK1WDBBX", name: "nymnCorn", animated: true },
+  { id: "01GFTWJ7KG00022FWD35EPD4HV", name: "Gayge", animated: false },
+  { id: "01GGD25D78000E68Y0SMG8N3NP", name: "RareParrot", animated: true },
+  { id: "01GGDBRS58000860W7SB7T2V97", name: "reckH", animated: false },
+  { id: "01GGDZV0XG0001ENW3ENFENBF2", name: "FeelsOkayMan", animated: false },
+  { id: "01GCVYNF0G000D8RDSXFWM2E0J", name: "EZ", animated: false },
+  { id: "01GHE0JD4G000AV9TSJ0TJ6D67", name: "Clap", animated: true },
+  { id: "01GHE0M4SR00034HG5MZR2X7BV", name: "Clap2", animated: true },
+  { id: "01GGDACQ08000FBB7GE29WW7TH", name: "NogTime", animated: true },
+  { id: "01FM1BBX9R0004X8QJ9S80KVB7", name: "FeelsStrongMan", animated: false },
+  { id: "01GHHBXA4800011SVJZ1B014HF", name: "PianoTime", animated: true },
+  { id: "01HG96VEBG000ATKRE5Q3CJMDE", name: "forsenPls", animated: true },
+  { id: "01HFZ67YMR000DHPKFNKZQA9FD", name: "PETPET", animated: true },
+  { id: "01GGDQVTX0000EN77774EBYXYP", name: "CookieTime", animated: true },
+  { id: "01HEGSR5HR0006REJ2K5EANG13", name: "PepePls", animated: true }
+];
+
+/* =========================================================
+   DOM
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const el = {
+  chatChip: $("chat-chip"), chatChipText: $("chat-chip-text"), btnSound: $("btn-sound"), soundLabel: $("sound-label"), soundRange: $("sound-range"),
+  screens: {
+    setup: $("screen-setup"), arena: $("screen-arena"), lobby: $("screen-lobby"),
+    champion: $("screen-champion")
+  },
+  pauseBackdrop: $("pause-backdrop"),
+  form: $("form-setup"), inChannel: $("in-channel"), inSeconds: $("in-seconds"),
+  segSize: $("seg-size"), segSource: $("seg-source"), swDemo: $("sw-demo"), btnStart: $("btn-start"),
+  formStatus: $("form-status"), chipA: $("chip-a"), chipB: $("chip-b"),
+  roundTitle: $("round-title"), matchChipText: $("match-chip-text"),
+  barA: $("bar-a"), barB: $("bar-b"), pctA: $("pct-a"), pctB: $("pct-b"),
+  cntA: $("cnt-a"), cntB: $("cnt-b"),
+  fighterA: $("fighter-a"), fighterB: $("fighter-b"),
+  imgA: $("img-a"), imgB: $("img-b"),
+  nameA: $("name-a"), nameB: $("name-b"), votesA: $("votes-a"), votesB: $("votes-b"),
+  bylineA: $("byline-a"), bylineB: $("byline-b"),
+  ringWrap: $("ring-wrap"), ringProgress: $("ring-progress"),
+  timerValue: $("timer-value"), timerLabel: $("timer-label"), coinNote: $("coin-note"),
+  pairsList: $("pairs-list"), pairsProgress: $("pairs-progress"),
+  btnPause: $("btn-pause"), btnFinish: $("btn-finish"), btnExit: $("btn-exit"),
+  imgC: $("img-c"), nameC: $("name-c"), subC: $("sub-c"),
+  btnAgain: $("btn-again"), btnToSetup: $("btn-to-setup"),
+  coinOverlay: $("coin-overlay"), coinScene: $("coin-scene"), coin: $("coin"), coinResult: $("coin-result"),
+  coinImg: $("coin-img"), coinSideLabel: $("coin-side-label"), coinWinnerName: $("coin-winner-name"),
+  lobbyChip: $("lobby-chip"), lobbyChipText: $("lobby-chip-text"), lobbyCount: $("lobby-count"),
+  lobbyStatus: $("lobby-status"), lobbyList: $("lobby-list"),
+  btnLobbyStart: $("btn-lobby-start"), btnLobbyCancel: $("btn-lobby-cancel"),
+  exitOverlay: $("exit-overlay"), exitTitle: $("exit-title"), exitText: document.querySelector("#exit-overlay .modal-text"), btnExitCancel: $("btn-exit-cancel"), btnExitConfirm: $("btn-exit-confirm"),
+  votesLabelA: $("votes-label-a"), votesLabelB: $("votes-label-b")
+};
+
+/* =========================================================
+   Настройки
+   ========================================================= */
+const settings = {
+  channel: "",
+  size: 8,
+  seconds: 30,
+  demo: false,
+  source: "channel",
+  sound: true,
+  soundVolume: 0.7
+};
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(LS_SETTINGS);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (typeof s.channel === "string") settings.channel = s.channel;
+      if ([4, 8, 16, 32].includes(+s.size)) settings.size = +s.size;
+      if (+s.seconds >= 5 && +s.seconds <= 300) settings.seconds = Math.round(+s.seconds);
+      settings.demo = !!s.demo;
+      if (s.source === "channel" || s.source === "chat") settings.source = s.source;
+      if (typeof s.sound === "boolean") settings.sound = s.sound;
+      if (typeof s.soundVolume === "number" && s.soundVolume >= 0 && s.soundVolume <= 1) {
+        settings.soundVolume = Math.round(s.soundVolume * 100) / 100;
+      }
+    }
+  } catch (_) {}
+  try { localStorage.removeItem("battle7tv:accent:v1"); } catch (_) {}
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(LS_SETTINGS, JSON.stringify({
+      channel: settings.channel, size: settings.size, seconds: settings.seconds,
+      demo: settings.demo, source: settings.source, sound: settings.sound,
+      soundVolume: settings.soundVolume
+    }));
+  } catch (_) {}
+}
+
+/* =========================================================
+   Звуковые эффекты (Web Audio API, без внешних файлов)
+   ========================================================= */
+const sfx = {
+  ctx: null,
+  unlocked: false,
+  lastClick: 0,
+  lastVote: 0,
+  lastCoin: 0,
+  lastRound: 0,
+  VOTE_COOLDOWN: 150,
+  CLICK_COOLDOWN: 55,
+  COIN_COOLDOWN: 200,
+  ROUND_COOLDOWN: 600
+};
+
+function sfxContext() {
+  if (!settings.sound || settings.soundVolume <= 0) return null;
+  if (!sfx.ctx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try { sfx.ctx = new Ctx(); } catch (_) { return null; }
+  }
+  if (sfx.ctx.state === "suspended") {
+    if (!sfx.unlocked) return null;
+    sfx.ctx.resume().catch(() => {});
+  }
+  return sfx.ctx;
+}
+
+function sfxTone({
+  freq = 880, to = freq, type = "sine", gain = 0.05,
+  attack = 0.006, hold = 0.02, release = 0.12,
+  when = 0, detune = 0, pan = 0, filter = null
+}) {
+  const ctx = sfxContext();
+  if (!ctx) return;
+  const t0 = ctx.currentTime + Math.max(0, when);
+  const amp = gain * settings.soundVolume;
+
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  if (to !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(1, to), t0 + attack + hold + release);
+  if (detune) osc.detune.setValueAtTime(detune, t0);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(amp, t0 + attack);
+  g.gain.setValueAtTime(amp, t0 + attack + hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + attack + hold + release);
+
+  let node = g;
+  if (filter) {
+    const f = ctx.createBiquadFilter();
+    f.type = filter.type || "lowpass";
+    f.frequency.setValueAtTime(filter.freq || 1200, t0);
+    f.Q.setValueAtTime(filter.q || 0.7, t0);
+    if (filter.to) f.frequency.exponentialRampToValueAtTime(Math.max(60, filter.to), t0 + attack + hold + release);
+    g.connect(f);
+    node = f;
+  }
+
+  if (pan && ctx.createStereoPanner) {
+    const p = ctx.createStereoPanner();
+    p.pan.setValueAtTime(pan, t0);
+    node.connect(p).connect(ctx.destination);
+  } else {
+    node.connect(ctx.destination);
+  }
+
+  osc.connect(g);
+  osc.start(t0);
+  osc.stop(t0 + attack + hold + release + 0.04);
+}
+
+function sfxClick() {
+  if (!settings.sound) return;
+  const now = performance.now();
+  if (now - sfx.lastClick < sfx.CLICK_COOLDOWN) return;
+  sfx.lastClick = now;
+  sfxTone({ freq: 240, to: 150, type: "triangle", gain: 0.05, attack: 0.003, hold: 0.008, release: 0.055,
+    filter: { type: "lowpass", freq: 900, to: 400 } });
+}
+
+function sfxVote(side) {
+  if (!settings.sound) return;
+  const now = performance.now();
+  if (now - sfx.lastVote < sfx.VOTE_COOLDOWN) return;
+  sfx.lastVote = now;
+  const jitter = (Math.random() * 2 - 1) * 18;
+  const base = side === 0 ? 720 : 960;
+  sfxTone({ freq: base, to: base * 1.35, type: "sine", gain: 0.035,
+    attack: 0.006, hold: 0.012, release: 0.09, detune: jitter, pan: side === 0 ? -0.15 : 0.15 });
+  sfxTone({ freq: base * 2, to: base * 2.5, type: "triangle", gain: 0.008,
+    attack: 0.004, hold: 0.004, release: 0.05, when: 0.012, pan: side === 0 ? -0.15 : 0.15 });
+}
+
+function sfxCoinToss() {
+  if (!settings.sound) return;
+  const now = performance.now();
+  if (now - sfx.lastCoin < sfx.COIN_COOLDOWN) return;
+  sfx.lastCoin = now;
+  sfxTone({ freq: 880, to: 1320, type: "triangle", gain: 0.022, attack: 0.008, hold: 0.03, release: 0.22,
+    filter: { type: "highpass", freq: 600 } });
+  sfxTone({ freq: 1170, to: 1560, type: "sine", gain: 0.018, attack: 0.006, hold: 0.02, release: 0.2, when: 0.09 });
+  sfxTone({ freq: 1560, to: 1980, type: "sine", gain: 0.014, attack: 0.005, hold: 0.014, release: 0.16, when: 0.18, pan: 0.2 });
+}
+
+function sfxCoinLand() {
+  if (!settings.sound) return;
+  const now = performance.now();
+  if (now - sfx.lastCoin < sfx.COIN_COOLDOWN) return;
+  sfx.lastCoin = now;
+  sfxTone({ freq: 1320, to: 1760, type: "sine", gain: 0.03, attack: 0.004, hold: 0.02, release: 0.3,
+    filter: { type: "highpass", freq: 800 } });
+  sfxTone({ freq: 2640, to: 3520, type: "sine", gain: 0.012, attack: 0.002, hold: 0.008, release: 0.22, when: 0.04 });
+  sfxTone({ freq: 660, to: 520, type: "triangle", gain: 0.012, attack: 0.006, hold: 0.02, release: 0.25 });
+}
+
+function sfxRoundEnd(win) {
+  if (!settings.sound) return;
+  const now = performance.now();
+  if (now - sfx.lastRound < sfx.ROUND_COOLDOWN) return;
+  sfx.lastRound = now;
+  const chord = win ? [523.25, 659.25, 783.99] : [440, 554.37, 659.25];
+  chord.forEach((f, i) => {
+    sfxTone({ freq: f, type: "sine", gain: i === 0 ? 0.028 : 0.02,
+      attack: 0.03, hold: 0.06, release: 0.45, when: i * 0.045, detune: (i - 1) * 4 });
+    sfxTone({ freq: f * 2, type: "triangle", gain: 0.006,
+      attack: 0.02, hold: 0.03, release: 0.3, when: i * 0.045 });
+  });
+}
+
+function sfxChampion() {
+  if (!settings.sound) return;
+  const now = performance.now();
+  if (now - sfx.lastRound < sfx.ROUND_COOLDOWN) return;
+  sfx.lastRound = now;
+  [523.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+    sfxTone({ freq: f, type: "sine", gain: 0.026, attack: 0.012, hold: 0.06, release: 0.5,
+      when: i * 0.09, pan: (i - 1.5) * 0.12 });
+  });
+  sfxTone({ freq: 261.63, type: "triangle", gain: 0.014, attack: 0.03, hold: 0.1, release: 0.6 });
+}
+
+function setSoundEnabled(on) {
+  settings.sound = !!on;
+  if (!settings.sound && sfx.ctx && sfx.ctx.state === "running") {
+    try { sfx.ctx.suspend(); } catch (_) {}
+  }
+  saveSettings();
+  syncSoundButton();
+}
+
+function syncSoundButton() {
+  if (!el.btnSound) return;
+  const pct = Math.round(settings.soundVolume * 100);
+  el.btnSound.setAttribute("aria-pressed", String(settings.sound));
+  el.btnSound.querySelector("span").textContent = settings.sound ? "🔊" : "🔇";
+  if (el.soundLabel) el.soundLabel.textContent = settings.sound ? "Звук" : "Тихо";
+  el.btnSound.title = settings.sound ? "Звук интерфейса включён" : "Звук интерфейса выключен";
+  if (el.soundRange) {
+    el.soundRange.value = String(pct);
+    el.soundRange.title = "Громкость звуков: " + pct + "%";
+    el.soundRange.setAttribute("aria-label", "Громкость звуков");
+  }
+}
+
+function unlockAudio() {
+  sfx.unlocked = true;
+  if (settings.sound && sfx.ctx && sfx.ctx.state === "suspended") {
+    sfx.ctx.resume().catch(() => {});
+  }
+}
+
+function pixelUiFeedback(target) {
+  if (!settings.sound || !sfx.ctx || sfx.ctx.state !== "running") return;
+  target.classList.remove("pixel-pressed");
+  void target.offsetWidth;
+  target.classList.add("pixel-pressed");
+  clearTimeout(target._pixelPressTimer);
+  target._pixelPressTimer = setTimeout(() => target.classList.remove("pixel-pressed"), 130);
+  sfxTone({ freq: 560, to: 840, type: "square", gain: 0.011, attack: 0.001, hold: 0.004, release: 0.028 });
+}
+
+/* =========================================================
+   Утилиты
+   ========================================================= */
+function setScreen(name) {
+  for (const [key, node] of Object.entries(el.screens)) {
+    node.classList.toggle("hidden", key !== name);
+  }
+  document.body.dataset.screen = name;
+}
+
+function setFormStatus(text, kind) {
+  el.formStatus.textContent = text || "";
+  el.formStatus.classList.toggle("is-error", kind === "error");
+  el.formStatus.classList.toggle("is-ok", kind === "ok");
+}
+
+function setChatChip(text, kind) {
+  el.chatChipText.textContent = text;
+  el.chatChip.className = "chip" + (kind ? " is-" + kind : "");
+}
+
+function normalizeChannel(raw) {
+  return String(raw || "")
+    .trim().toLowerCase()
+    .replace(/^https?:\/\/(www\.)?twitch\.tv\//, "")
+    .replace(/^#/, "")
+    .replace(/[^a-z0-9_]/g, "");
+}
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const EMOTE_CACHE = new Map();
+const IMAGE_WARM = new Map();
+const STATIC_FRAME_CACHE = new Map();
+const CHANNEL_EMOTE_CACHE = new Map();
+const TWITCH_ID_CACHE = new Map();
+let GLOBAL_EMOTE_CACHE = null;
+
+function emoteCdnBase(raw) {
+  const data = raw.data || {};
+  const host = data.host || {};
+  return (host.url ? "https:" + host.url : CDN(raw.id));
+}
+
+function toEmote(raw) {
+  if (!raw || !raw.id || !raw.name) return null;
+  const key = raw.id + "|" + raw.name;
+  const cached = EMOTE_CACHE.get(key);
+  if (cached) return cached;
+
+  const data = raw.data || {};
+  const owner = data.owner || {};
+  const author = owner.display_name || owner.username || "";
+  const original = typeof data.name === "string" ? data.name : "";
+  const base = emoteCdnBase(raw);
+  const big = base + "/3x";
+  const small = base + "/2x";
+  const mini = base + "/1x";
+
+  const emote = {
+    id: raw.id,
+    name: raw.name,
+    originalName: original && original !== raw.name ? original : "",
+    animated: !!data.animated,
+    url: big + ".webp",
+    thumb: small + ".webp",
+    mini: mini + ".webp",
+    author: author
+  };
+  EMOTE_CACHE.set(key, emote);
+  return emote;
+}
+
+function captureFirstFrameDataUrl(imgEl) {
+  if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return null;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = imgEl.naturalWidth;
+    canvas.height = imgEl.naturalHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(imgEl, 0, 0);
+    return canvas.toDataURL("image/png");
+  } catch (_) {
+    return null;
+  }
+}
+
+function loadStaticUrl(url, animated) {
+  if (!url) return Promise.resolve(url);
+  if (!animated) return Promise.resolve(url);
+  const cached = STATIC_FRAME_CACHE.get(url);
+  if (cached) return Promise.resolve(cached);
+
+  return new Promise(resolve => {
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.decoding = "async";
+    probe.onload = () => {
+      const done = () => {
+        const frozen = captureFirstFrameDataUrl(probe);
+        if (frozen) {
+          STATIC_FRAME_CACHE.set(url, frozen);
+          resolve(frozen);
+        } else {
+          resolve(url);
+        }
+      };
+      if (probe.decode) probe.decode().then(done, done);
+      else done();
+    };
+    probe.onerror = () => resolve(url);
+    probe.src = url;
+  });
+}
+
+function preloadImage(url, animated) {
+  if (!url) return Promise.resolve(url);
+  const cacheKey = (animated ? "1:" : "0:") + url;
+  const known = IMAGE_WARM.get(cacheKey);
+  if (known) return known;
+  const task = loadStaticUrl(url, animated).then(finalUrl => {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        if (img.decode) img.decode().then(() => resolve(finalUrl), () => resolve(finalUrl));
+        else resolve(finalUrl);
+      };
+      img.onerror = () => resolve(finalUrl);
+      img.src = finalUrl;
+    });
+  });
+  IMAGE_WARM.set(cacheKey, task);
+  return task;
+}
+
+function preloadEmote(emote) {
+  if (!emote) return Promise.resolve();
+  return preloadImage(emote.url, emote.animated);
+}
+
+function preloadMatch(match) {
+  if (!match) return;
+  preloadEmote(match.a);
+  preloadEmote(match.b);
+}
+
+function preloadUpcoming() {
+  const round = currentRound();
+  if (!round) return;
+  const start = firstUnresolvedIndex(round);
+  if (start < 0) return;
+  for (let i = start + 1; i < Math.min(round.matches.length, start + 3); i++) {
+    preloadMatch(round.matches[i]);
+  }
+}
+
+const PRELOAD_LIMIT = 3;
+const PRELOAD_GAP = 80;
+let preloadToken = 0;
+
+function preloadTournament(pool, onProgress) {
+  const token = ++preloadToken;
+  const queue = (pool || []).filter(Boolean).slice();
+  let active = 0;
+
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = () => { if (!settled) { settled = true; resolve(); } };
+
+    const next = () => {
+      if (token !== preloadToken) return finish();
+      if (!queue.length && active === 0) return finish();
+      while (active < PRELOAD_LIMIT && queue.length) {
+        const emote = queue.shift();
+        active++;
+        preloadEmote(emote).catch(() => {}).then(() => {
+          active--;
+          if (onProgress) { try { onProgress(); } catch (_) {} }
+          setTimeout(next, PRELOAD_GAP);
+        });
+      }
+    };
+    next();
+  });
+}
+
+function cancelPreload() {
+  preloadToken++;
+}
+
+function swapFighterImage(img, emote) {
+  if (!emote) return;
+  const key = (emote.animated ? "1:" : "0:") + emote.url;
+  if (img.dataset.emoteSrc === key) return;
+  img.dataset.emoteSrc = key;
+  const fine = IMAGE_WARM.get(key);
+  const apply = finalSrc => {
+    img.classList.remove("is-loading");
+    img.src = finalSrc || emote.url;
+  };
+  img.classList.add("is-loading");
+  if (fine) {
+    fine.then(finalSrc => {
+      if (img.dataset.emoteSrc === key) apply(finalSrc);
+    });
+  } else {
+    preloadImage(emote.url, emote.animated).then(finalSrc => {
+      if (img.dataset.emoteSrc === key) apply(finalSrc);
+    });
+  }
+}
+
+function emoteByline(emote) {
+  if (!emote) return "";
+  const parts = [];
+  if (emote.author) parts.push(emote.author);
+  if (emote.originalName) parts.push("в 7TV: " + emote.originalName);
+  return parts.join(" · ");
+}
+
+function timeoutSignal(ms) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return { signal: ctrl.signal, done: () => clearTimeout(t) };
+}
+
+async function fetchJson(url, ms) {
+  const s = timeoutSignal(ms || 20000);
+  try {
+    const res = await fetch(url, { signal: s.signal, headers: { Accept: "application/json" } });
+    if (!res.ok) {
+      const err = new Error("HTTP " + res.status);
+      err.status = res.status;
+      throw err;
+    }
+    return await res.json();
+  } finally {
+    s.done();
+  }
+}
+
+async function fetchText(url, ms) {
+  const s = timeoutSignal(ms || 8000);
+  try {
+    const res = await fetch(url, { signal: s.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.text();
+  } finally {
+    s.done();
+  }
+}
+
+function waitFor(getter, ms) {
+  return new Promise(resolve => {
+    const started = Date.now();
+    const id = setInterval(() => {
+      const v = getter();
+      if (v) { clearInterval(id); resolve(v); }
+      else if (Date.now() - started > ms) { clearInterval(id); resolve(null); }
+    }, 120);
+  });
+}
+
+/* =========================================================
+   Twitch IRC
+   ========================================================= */
+const chat = {
+  ws: null,
+  channel: "",
+  roomId: null,
+  state: "offline",
+  attempts: 0,
+  reconnectTimer: null,
+  wantOpen: false,
+  lastMessageAt: 0,
+  watchdog: null
+};
+
+function parseTags(raw) {
+  const out = {};
+  for (const part of raw.split(";")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    out[part.slice(0, i)] = part.slice(i + 1);
+  }
+  return out;
+}
+
+function parseIrc(line) {
+  let rest = line;
+  let tags = {};
+  let prefix = "";
+  if (rest.startsWith("@")) {
+    const sp = rest.indexOf(" ");
+    tags = parseTags(rest.slice(1, sp));
+    rest = rest.slice(sp + 1);
+  }
+  if (rest.startsWith(":")) {
+    const sp = rest.indexOf(" ");
+    prefix = rest.slice(1, sp);
+    rest = rest.slice(sp + 1);
+  }
+  const parts = rest.split(" ");
+  const command = (parts.shift() || "").toUpperCase();
+  const params = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p.startsWith(":")) {
+      params.push([p.slice(1)].concat(parts.slice(i + 1)).join(" "));
+      break;
+    }
+    if (p !== "") params.push(p);
+  }
+  return { tags, prefix, command, params };
+}
+
+function connectChat(channel) {
+  chat.channel = normalizeChannel(channel);
+  chat.roomId = null;
+  chat.wantOpen = true;
+  chat.attempts = 0;
+  openSocket();
+}
+
+function openSocket() {
+  closeSocket(false);
+  if (!chat.channel) return;
+  chat.state = "connecting";
+  setChatChip("чат: подключение…", "warn");
+
+  let ws;
+  try {
+    ws = new WebSocket(IRC_URL);
+  } catch (_) {
+    scheduleReconnect();
+    return;
+  }
+  chat.ws = ws;
+
+  ws.onopen = () => {
+    if (chat.ws !== ws) return;
+    chat.attempts = 0;
+    chat.lastMessageAt = Date.now();
+    ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
+    ws.send("PASS SCHMOOPIIE");
+    ws.send("NICK justinfan" + (10000 + Math.floor(Math.random() * 80000)));
+    ws.send("JOIN #" + chat.channel);
+    startWatchdog();
+  };
+
+  ws.onmessage = ev => {
+    if (chat.ws !== ws) return;
+    chat.lastMessageAt = Date.now();
+    const lines = String(ev.data || "").split("\r\n");
+    for (const line of lines) {
+      if (line) handleIrcLine(line);
+    }
+  };
+
+  ws.onerror = () => {
+    if (chat.ws !== ws) return;
+    setChatChip("чат: ошибка соединения", "error");
+  };
+
+  ws.onclose = () => {
+    if (chat.ws !== ws) return;
+    chat.ws = null;
+    stopWatchdog();
+    if (chat.state === "online") chat.state = "reconnecting";
+    if (chat.wantOpen) {
+      setChatChip("чат: переподключение…", "warn");
+      scheduleReconnect();
+    } else {
+      chat.state = "offline";
+      setChatChip("чат: офлайн", "");
+    }
+  };
+}
+
+function startWatchdog() {
+  stopWatchdog();
+  chat.watchdog = setInterval(() => {
+    if (!chat.ws || chat.ws.readyState !== WebSocket.OPEN) return;
+    if (Date.now() - chat.lastMessageAt > 6 * 60 * 1000) {
+      try { chat.ws.close(); } catch (_) {}
+    }
+  }, 30000);
+}
+
+function stopWatchdog() {
+  if (chat.watchdog) { clearInterval(chat.watchdog); chat.watchdog = null; }
+}
+
+function scheduleReconnect() {
+  if (chat.reconnectTimer) return;
+  chat.attempts += 1;
+  const delay = Math.min(15000, 1000 * Math.pow(2, Math.min(chat.attempts - 1, 4)));
+  chat.reconnectTimer = setTimeout(() => {
+    chat.reconnectTimer = null;
+    if (chat.wantOpen) openSocket();
+  }, delay);
+}
+
+function closeSocket(permanent) {
+  if (permanent) chat.wantOpen = false;
+  if (chat.reconnectTimer) { clearTimeout(chat.reconnectTimer); chat.reconnectTimer = null; }
+  stopWatchdog();
+  const ws = chat.ws;
+  chat.ws = null;
+  if (ws) {
+    ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+    try { ws.close(); } catch (_) {}
+  }
+  if (permanent) {
+    chat.state = "offline";
+    chat.roomId = null;
+    setChatChip("чат: офлайн", "");
+  }
+}
+
+function handleIrcLine(line) {
+  if (line.startsWith("PING")) {
+    const payload = line.slice(4).trim();
+    try { chat.ws && chat.ws.send("PONG " + payload); } catch (_) {}
+    return;
+  }
+  const msg = parseIrc(line);
+  const cmd = msg.command;
+
+  if (cmd === "001") {
+    chat.state = "online";
+    setChatChip("чат: #" + chat.channel, "online");
+    return;
+  }
+
+  if (cmd === "ROOMSTATE") {
+    const target = (msg.params[0] || "").replace(/^#/, "").toLowerCase();
+    if (target !== chat.channel) return;
+    if (msg.tags["room-id"]) chat.roomId = msg.tags["room-id"];
+    chat.state = "online";
+    setChatChip("чат: #" + chat.channel, "online");
+    return;
+  }
+
+  if (cmd === "NOTICE") {
+    const text = msg.params[msg.params.length - 1] || "";
+    if (/login authentication failed|improperly formatted auth/i.test(text)) {
+      setChatChip("чат: доступ отклонён", "error");
+    }
+    return;
+  }
+
+  if (cmd === "PRIVMSG") {
+    const target = (msg.params[0] || "").replace(/^#/, "").toLowerCase();
+    if (target !== chat.channel) return;
+    const text = msg.params[1] || "";
+    const login = (msg.prefix.split("!")[0] || "").toLowerCase();
+    if (!login) return;
+    onChatMessage(login, text);
+  }
+}
+
+function onChatMessage(login, rawText) {
+  const text = rawText.trim().toLowerCase();
+  if (!text) return;
+  if (app.screen === "lobby" && lobby.active) {
+    if (text.startsWith("!7tv")) addLobbyFromChat(login, text);
+    return;
+  }
+  if (!app.match || !app.running || app.paused) return;
+  if (text === "1") registerVote(login, 0);
+  else if (text === "2") registerVote(login, 1);
+}
+
+/* =========================================================
+   7TV API v3
+   ========================================================= */
+async function tvFetch(path) {
+  let lastErr = null;
+  for (const base of TV_BASES) {
+    try {
+      return await fetchJson(base + path, 20000);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error("7TV API недоступен");
+}
+
+async function resolveTwitchId(channel) {
+  const known = TWITCH_ID_CACHE.get(channel);
+  if (known) return known;
+
+  if (chat.roomId) return rememberTwitchId(channel, chat.roomId);
+  const fromIrc = await waitFor(() => chat.roomId, 9000);
+  if (fromIrc) return rememberTwitchId(channel, fromIrc);
+
+  try {
+    const json = await fetchJson("https://api.ivr.fi/v2/twitch/user?login=" + encodeURIComponent(channel), 14000);
+    const user = Array.isArray(json) ? json[0] : json;
+    if (user && user.id) return rememberTwitchId(channel, String(user.id));
+  } catch (_) {}
+
+  try {
+    const text = (await fetchText("https://decapi.me/twitch/id/" + encodeURIComponent(channel), 14000)).trim();
+    if (/^\d+$/.test(text)) return rememberTwitchId(channel, text);
+  } catch (_) {}
+
+  throw new Error("Не удалось определить Twitch ID канала. Проверьте имя канала и подключение к чату.");
+}
+
+function rememberTwitchId(channel, id) {
+  TWITCH_ID_CACHE.set(channel, String(id));
+  return String(id);
+}
+
+function loadChannelEmotes(channel) {
+  const key = String(channel).toLowerCase();
+  const cached = CHANNEL_EMOTE_CACHE.get(key);
+  if (cached) return cached;
+  const task = loadChannelEmotesUncached(key).catch(err => {
+    CHANNEL_EMOTE_CACHE.delete(key);
+    throw err;
+  });
+  CHANNEL_EMOTE_CACHE.set(key, task);
+  return task;
+}
+
+async function loadChannelEmotesUncached(channel) {
+  const twitchId = await resolveTwitchId(channel);
+
+  let user;
+  try {
+    user = await tvFetch("/users/twitch/" + encodeURIComponent(twitchId));
+  } catch (err) {
+    if (err && err.status === 404) throw new Error("У канала нет подключённого 7TV-сета.");
+    throw new Error("7TV API вернул ошибку" + (err && err.status ? " (HTTP " + err.status + ")" : "") + ".");
+  }
+
+  const set = user && user.emote_set;
+  if (!set || !set.id) throw new Error("У канала нет подключённого 7TV-сета.");
+
+  let raw = Array.isArray(set.emotes) ? set.emotes : [];
+  const declared = Number(set.emote_count || set.count || 0);
+  const incomplete = raw.length === 0 || (declared > 0 && raw.length < declared);
+
+  if (incomplete) {
+    try {
+      const full = await tvFetch("/emote-sets/" + encodeURIComponent(set.id));
+      if (full && Array.isArray(full.emotes) && full.emotes.length) raw = full.emotes;
+    } catch (err) {
+      if (!raw.length) {
+        throw new Error("Не удалось загрузить смайлы 7TV-сета канала" + (err && err.status ? " (HTTP " + err.status + ")" : "") + ".");
+      }
+    }
+  }
+
+  const emotes = raw.map(toEmote).filter(Boolean);
+  if (!emotes.length) throw new Error("7TV-сет канала пуст — нечем проводить турнир.");
+  return emotes;
+}
+
+async function loadGlobalEmotes() {
+  if (GLOBAL_EMOTE_CACHE) return GLOBAL_EMOTE_CACHE;
+  GLOBAL_EMOTE_CACHE = (async () => {
+    try {
+      const json = await tvFetch("/emote-sets/global");
+      const raw = json && Array.isArray(json.emotes) ? json.emotes : [];
+      return raw.map(toEmote).filter(Boolean);
+    } catch (_) {
+      GLOBAL_EMOTE_CACHE = null;
+      return [];
+    }
+  })();
+  return GLOBAL_EMOTE_CACHE;
+}
+
+/* =========================================================
+   Лобби (!7tv)
+   ========================================================= */
+const lobby = {
+  active: false,
+  ready: false,
+  entries: [],
+  byName: new Map(),
+  setReady: null
+};
+
+function lobbyLimit() {
+  return Math.max(2, settings.size || 8);
+}
+
+function setLobbyStatus(text, kind) {
+  el.lobbyStatus.textContent = text || "";
+  el.lobbyStatus.classList.toggle("is-error", kind === "error");
+  el.lobbyStatus.classList.toggle("is-ok", kind === "ok");
+}
+
+function renderLobby() {
+  const limit = lobbyLimit();
+  const frag = document.createDocumentFragment();
+  if (!lobby.entries.length) {
+    const empty = document.createElement("div");
+    empty.className = "lobby-empty";
+    empty.textContent = lobby.ready
+      ? "Пока пусто. Напишите в чат !7tv имя_смайла."
+      : "Загружаем смайлы канала и глобального сета 7TV…";
+    frag.append(empty);
+  }
+  lobby.entries.forEach((entry, i) => {
+    const row = document.createElement("div");
+    row.className = "lobby-item";
+
+    const thumbBox = document.createElement("div");
+    thumbBox.className = "lobby-thumb";
+
+    const img = document.createElement("img");
+    const rawSrc = entry.emote.url || entry.emote.thumb;
+    const frozenSrc = STATIC_FRAME_CACHE.get(rawSrc);
+    img.src = (entry.emote.animated && frozenSrc) ? frozenSrc : rawSrc;
+    img.alt = entry.emote.name;
+    img.loading = "eager";
+    img.decoding = "async";
+    if (entry.emote.animated && !frozenSrc) {
+      loadStaticUrl(rawSrc, true).then(finalSrc => {
+        if (finalSrc !== rawSrc) img.src = finalSrc;
+      });
+    }
+    thumbBox.append(img);
+
+    const meta = document.createElement("div");
+    meta.className = "lobby-meta";
+    const name = document.createElement("div");
+    name.className = "lobby-name";
+    name.textContent = entry.emote.name;
+    if (entry.emote.originalName) name.title = "в 7TV: " + entry.emote.originalName;
+    const user = document.createElement("div");
+    user.className = "lobby-user";
+    user.textContent = "@" + entry.login + (entry.emote.author ? " · " + entry.emote.author : "");
+    meta.append(name, user);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "lobby-del";
+    del.textContent = "✕";
+    del.title = "Удалить";
+    del.setAttribute("aria-label", "Удалить " + entry.emote.name);
+    del.addEventListener("click", () => {
+      lobby.entries.splice(i, 1);
+      renderLobby();
+    });
+
+    row.append(thumbBox, meta, del);
+    frag.append(row);
+  });
+  el.lobbyList.replaceChildren(frag);
+
+  el.lobbyCount.innerHTML = "Слоты: <b>" + lobby.entries.length + "</b> / " + limit;
+  el.btnLobbyStart.disabled = lobby.entries.length < 2;
+  el.lobbyChipText.textContent = chat.state === "online" ? "чат: #" + chat.channel : "чат: нет связи";
+  el.lobbyChip.className = "chip" + (chat.state === "online" ? " is-online" : "");
+}
+
+function addLobbyFromChat(login, text) {
+  if (!lobby.ready) return;
+  const parsed = text.match(/^!7tv\s+([^\s]+)$/);
+  if (!parsed) return;
+  const key = parsed[1].replace(/^:+|:+$/g, "");
+  const emote = lobby.byName.get(key);
+  if (!emote) return;
+  const limit = lobbyLimit();
+  if (lobby.entries.length >= limit) {
+    setLobbyStatus("Лобби заполнено: " + limit + " смайлов.", "ok");
+    return;
+  }
+  if (lobby.entries.some(e => e.emote.name.toLowerCase() === key)) return;
+  preloadEmote(emote);
+  lobby.entries.push({ emote, login });
+  const left = limit - lobby.entries.length;
+  setLobbyStatus("Добавлено: " + emote.name + " (осталось " + left + ").", "ok");
+  renderLobby();
+  if (lobby.entries.length >= limit) launchLobby();
+}
+
+function launchLobby() {
+  if (!lobby.active) return;
+  if (lobby.entries.length < 2) return;
+  const pool = lobby.entries.map(e => e.emote);
+  lobby.entries = [];
+  lobby.active = false;
+  startTournament(pool);
+}
+
+function cancelLobby() {
+  lobby.active = false;
+  lobby.entries = [];
+  if (lobby.setReady) { lobby.setReady(); lobby.setReady = null; }
+  closeSocket(true);
+  setChatChip("чат: офлайн", "");
+  backToSetup(false);
+}
+
+function openLobby() {
+  lobby.active = true;
+  lobby.ready = false;
+  lobby.entries = [];
+  lobby.byName = new Map();
+  setLobbyStatus("");
+  el.lobbyStatus.className = "lobby-status";
+  renderLobby();
+  setScreen("lobby");
+  app.screen = "lobby";
+}
+
+async function loadLobbyEmotes() {
+  const [channelRes, globalRes] = await Promise.allSettled([
+    loadChannelEmotes(settings.channel),
+    loadGlobalEmotes()
+  ]);
+  const channelEmotes = channelRes.status === "fulfilled" ? channelRes.value : [];
+  const globalEmotes = globalRes.status === "fulfilled" ? globalRes.value : [];
+
+  lobby.byName = new Map();
+  for (const e of globalEmotes) lobby.byName.set(e.name.toLowerCase(), e);
+  for (const e of channelEmotes) lobby.byName.set(e.name.toLowerCase(), e);
+
+  if (!lobby.byName.size) {
+    throw new Error(channelRes.reason && channelRes.reason.message
+      ? channelRes.reason.message
+      : "Не удалось загрузить смайлы для лобби.");
+  }
+  lobby.ready = true;
+  setLobbyStatus("Загружено смайлов: " + lobby.byName.size + " (канал: " + channelEmotes.length + ", глобальный сет: " + globalEmotes.length + "). Пишите в чат !7tv имя_смайла.", "ok");
+  renderLobby();
+}
+
+async function handleStartChat() {
+  app.busy = true;
+  el.btnStart.disabled = true;
+  try {
+    if (!settings.channel) {
+      throw new Error("Укажите Twitch-канал или включите «Демо без чата».");
+    }
+    setFormStatus("Подключаемся к чату #" + settings.channel + "…");
+    connectChat(settings.channel);
+    openLobby();
+    setLobbyStatus("Загружаем смайлы канала и глобального сета 7TV…");
+    await loadLobbyEmotes();
+  } catch (err) {
+    const text = err && err.message ? err.message : "Не удалось запустить лобби.";
+    if (lobby.active) {
+      lobby.active = false;
+      setLobbyStatus(text, "error");
+      closeSocket(true);
+      backToSetup(false);
+    }
+    setFormStatus(text, "error");
+  } finally {
+    app.busy = false;
+    el.btnStart.disabled = false;
+  }
+}
+
+/* =========================================================
+   Состояние турнира
+   ========================================================= */
+const app = {
+  screen: "setup",
+  pool: [],
+  rounds: [],
+  roundIndex: 0,
+  matchIndex: 0,
+  match: null,
+  voters: new Map(),
+  votes: [0, 0],
+  running: false,
+  paused: false,
+  remainingMs: 0,
+  totalMs: 30000,
+  deadline: 0,
+  tickId: null,
+  busy: false,
+  roundTimer: null,
+  exitTimer: null,
+  pauseTimer: null
+};
+
+function makeMatch(a, b) {
+  return {
+    a: a || null,
+    b: b || null,
+    bye: !b,
+    winner: b ? null : a,
+    resolved: !b,
+    note: b ? "" : "автопроход",
+    votes: [0, 0]
+  };
+}
+
+function buildRound(players) {
+  const matches = [];
+  for (let i = 0; i < players.length; i += 2) {
+    matches.push(makeMatch(players[i], players[i + 1] || null));
+  }
+  return matches;
+}
+
+function roundLabel(round, index) {
+  let players = 0;
+  for (const m of round.matches) players += m.b ? 2 : 1;
+  if (players === 2) return "Финал";
+  if (players === 4) return "Полуфинал";
+  if (players === 8) return "Четвертьфинал";
+  if (players === 16) return "1/8 финала";
+  if (players === 32) return "1/16 финала";
+  return "Раунд " + (index + 1);
+}
+
+function startTournament(pool) {
+  app.pool = pool.slice();
+  app.rounds = [{ matches: buildRound(shuffle(pool)) }];
+  app.roundIndex = 0;
+  app.matchIndex = 0;
+  app.match = null;
+  app.voters.clear();
+  app.votes = [0, 0];
+  app.totalMs = Math.max(5, Math.min(300, settings.seconds)) * 1000;
+  app.remainingMs = app.totalMs;
+  setScreen("arena");
+  app.screen = "arena";
+  preloadTournament(app.pool);
+  nextMatch();
+}
+
+function currentRound() {
+  return app.rounds[app.roundIndex] || null;
+}
+
+function firstUnresolvedIndex(round) {
+  for (let i = 0; i < round.matches.length; i++) {
+    if (!round.matches[i].resolved) return i;
+  }
+  return -1;
+}
+
+function nextMatch() {
+  clearInterval(app.tickId);
+  app.tickId = null;
+  app.running = false;
+  syncPauseVisual(false, true);
+  app.paused = false;
+
+  const round = currentRound();
+  if (!round) return;
+
+  const idx = firstUnresolvedIndex(round);
+  if (idx === -1) return advanceRound();
+
+  app.matchIndex = idx;
+  app.match = round.matches[idx];
+  app.voters.clear();
+  app.votes = [0, 0];
+  app.remainingMs = app.totalMs;
+  app.deadline = 0;
+  app.paused = false;
+
+  el.coinNote.classList.remove("show");
+  el.coinNote.textContent = "монетка";
+
+  renderMatch();
+  renderPairs();
+  preloadUpcoming();
+  beginVoting();
+}
+
+function beginVoting() {
+  if (!app.match || app.match.resolved) return;
+  app.running = true;
+  syncPauseVisual(false, true);
+  app.paused = false;
+  app.deadline = performance.now() + app.remainingMs;
+  clearInterval(app.tickId);
+  app.tickId = setInterval(tick, 100);
+  tick();
+  syncControls();
+}
+
+function tick() {
+  if (!app.running || app.paused) return;
+  const left = Math.max(0, app.deadline - performance.now());
+  app.remainingMs = left;
+  renderTimer(left);
+  if (left <= 0) resolveMatch("timer");
+}
+
+function syncPauseVisual(paused, immediate) {
+  clearTimeout(app.pauseTimer);
+  app.pauseTimer = null;
+  const arenaScreen = el.screens.arena;
+  const backdrop = el.pauseBackdrop;
+
+  if (paused) {
+    if (backdrop) {
+      backdrop.classList.remove("is-closing");
+      backdrop.classList.remove("hidden");
+    }
+    if (arenaScreen) {
+      arenaScreen.classList.remove("is-pause-closing");
+      if (immediate) {
+        arenaScreen.classList.add("is-paused-anim");
+      } else {
+        arenaScreen.classList.remove("is-paused-anim");
+        void arenaScreen.offsetWidth;
+        arenaScreen.classList.add("is-paused-anim");
+      }
+    }
+    if (el.btnPause) el.btnPause.classList.add("is-resuming");
+    return;
+  }
+
+  if (el.btnPause) el.btnPause.classList.remove("is-resuming");
+
+  if (immediate || !arenaScreen || !arenaScreen.classList.contains("is-paused-anim")) {
+    if (arenaScreen) arenaScreen.classList.remove("is-paused-anim", "is-pause-closing");
+    if (backdrop) {
+      backdrop.classList.remove("is-closing");
+      backdrop.classList.add("hidden");
+    }
+    return;
+  }
+
+  arenaScreen.classList.add("is-pause-closing");
+  arenaScreen.classList.remove("is-paused-anim");
+  if (backdrop && !backdrop.classList.contains("hidden")) {
+    backdrop.classList.add("is-closing");
+  }
+  app.pauseTimer = setTimeout(() => {
+    app.pauseTimer = null;
+    arenaScreen.classList.remove("is-pause-closing");
+    if (backdrop) {
+      backdrop.classList.add("hidden");
+      backdrop.classList.remove("is-closing");
+    }
+  }, 210);
+}
+
+function pauseVoting() {
+  if (!app.running || app.paused) return;
+  app.paused = true;
+  app.remainingMs = Math.max(0, app.deadline - performance.now());
+  clearInterval(app.tickId);
+  app.tickId = null;
+  syncPauseVisual(true, false);
+  renderTimer(app.remainingMs);
+  syncControls();
+}
+
+function resumeVoting() {
+  if (!app.running || !app.paused) return;
+  app.paused = false;
+  syncPauseVisual(false, false);
+  app.deadline = performance.now() + app.remainingMs;
+  app.tickId = setInterval(tick, 100);
+  renderTimer(app.remainingMs);
+  syncControls();
+}
+
+function registerVote(login, side) {
+  if (app.screen !== "arena" || !app.match || app.match.resolved || !app.running || app.paused) return;
+  if (app.remainingMs <= 0) return;
+  const prev = app.voters.get(login);
+  app.voters.set(login, side);
+  recount();
+  renderVotes();
+  renderTimer(app.remainingMs);
+  if (prev !== side) sfxVote(side);
+}
+
+function recount() {
+  const counts = [0, 0];
+  for (const side of app.voters.values()) counts[side]++;
+  app.votes = counts;
+}
+
+function resolveMatch(reason) {
+  if (!app.match || app.match.resolved) return;
+  clearInterval(app.tickId);
+  app.tickId = null;
+  app.running = false;
+  syncPauseVisual(false, true);
+  app.paused = false;
+  app.remainingMs = 0;
+
+  const m = app.match;
+  const [v1, v2] = app.votes;
+  let winnerSide;
+  let note = "";
+  const tie = v1 === v2;
+
+  if (tie) {
+    winnerSide = fairCoinSide();
+    const total = v1 + v2;
+    note = total === 0 ? "жребий: 0 голосов" : "жребий: монетка";
+    el.coinNote.textContent = "монетка";
+    el.coinNote.classList.add("show");
+  } else {
+    winnerSide = v1 > v2 ? 0 : 1;
+    note = reason === "timer" ? "по таймеру" : "завершено досрочно";
+  }
+
+  m.votes = [v1, v2];
+  m.winner = winnerSide === 0 ? m.a : m.b;
+  m.resolved = true;
+  m.coinPending = tie;
+  m.note = note;
+
+  renderTimer(0);
+  renderVotes();
+  renderMatch(!tie);
+  renderPairs();
+  syncControls();
+
+  clearTimeout(app.roundTimer);
+  if (tie) {
+    tossCoin(winnerSide, m.winner, () => {
+      const round = currentRound();
+      if (!round) return;
+      sfxRoundEnd(winnerSide === 0);
+      if (firstUnresolvedIndex(round) === -1) advanceRound();
+      else nextMatch();
+    });
+  } else {
+    app.roundTimer = setTimeout(() => {
+      const round = currentRound();
+      if (!round) return;
+      if (firstUnresolvedIndex(round) === -1) advanceRound();
+      else nextMatch();
+    }, 1600);
+  }
+
+  if (!tie) sfxRoundEnd(winnerSide === 0);
+}
+
+function hideCoinOverlay(immediate) {
+  clearTimeout(app.roundTimer);
+  app.roundTimer = null;
+  el.coinResult.classList.remove("show");
+  if (el.coinScene) el.coinScene.classList.remove("is-flipping");
+  el.coin.style.transition = "none";
+  el.coin.style.transform = "rotateY(0deg)";
+
+  if (immediate || el.coinOverlay.classList.contains("hidden")) {
+    el.coinOverlay.classList.remove("is-closing");
+    el.coinOverlay.classList.add("hidden");
+    return;
+  }
+  el.coinOverlay.classList.add("is-closing");
+  app.roundTimer = setTimeout(() => {
+    app.roundTimer = null;
+    el.coinOverlay.classList.add("hidden");
+    el.coinOverlay.classList.remove("is-closing");
+  }, 210);
+}
+
+function openExitConfirm() {
+  clearTimeout(app.exitTimer);
+  app.exitTimer = null;
+  if (el.exitTitle) el.exitTitle.textContent = "Выйти в настройки?";
+  if (el.exitText) el.exitText.textContent = "Текущий турнир будет завершён: пары, раунды и голоса сбросятся. Продолжить?";
+  if (el.btnExitCancel) el.btnExitCancel.textContent = "Отмена";
+  if (el.btnExitConfirm) el.btnExitConfirm.textContent = "Выйти";
+  el.exitOverlay.classList.remove("is-closing");
+  el.exitOverlay.classList.remove("hidden");
+  el.btnExitConfirm.focus({ preventScroll: true });
+}
+
+function closeExitConfirm(immediate) {
+  clearTimeout(app.exitTimer);
+  app.exitTimer = null;
+  if (immediate || el.exitOverlay.classList.contains("hidden")) {
+    el.exitOverlay.classList.remove("is-closing");
+    el.exitOverlay.classList.add("hidden");
+    return;
+  }
+  el.exitOverlay.classList.add("is-closing");
+  app.exitTimer = setTimeout(() => {
+    app.exitTimer = null;
+    el.exitOverlay.classList.add("hidden");
+    el.exitOverlay.classList.remove("is-closing");
+  }, 210);
+}
+
+function fairCoinSide() {
+  return Math.random() < 0.5 ? 0 : 1;
+}
+
+function tossCoin(winnerSide, winner, done) {
+  clearTimeout(app.roundTimer);
+  const coin = el.coin;
+  const side = winnerSide === 1 ? 1 : 0;
+  const turns = 5 + Math.floor(Math.random() * 2);
+  const target = turns * 360 + side * 180;
+
+  coin.style.transition = "none";
+  coin.style.transform = "rotateY(0deg)";
+  if (el.coinScene) el.coinScene.classList.remove("is-flipping");
+  el.coinResult.classList.remove("show");
+  el.coinSideLabel.textContent = "";
+  el.coinWinnerName.textContent = "";
+  el.coinImg.removeAttribute("src");
+  el.coinOverlay.classList.remove("is-closing");
+  el.coinOverlay.classList.remove("hidden");
+  void coin.offsetWidth;
+
+  requestAnimationFrame(() => {
+    coin.style.transition = "";
+    coin.style.transform = "rotateY(" + target + "deg)";
+    if (el.coinScene) {
+      el.coinScene.classList.remove("is-flipping");
+      void el.coinScene.offsetWidth;
+      el.coinScene.classList.add("is-flipping");
+    }
+    sfxCoinToss();
+  });
+
+  app.roundTimer = setTimeout(() => {
+    if (el.coinScene) el.coinScene.classList.remove("is-flipping");
+    const fallbackUrl = winner ? winner.url : "";
+    const cachedFrozen = winner && winner.animated ? STATIC_FRAME_CACHE.get(fallbackUrl) : null;
+    el.coinImg.src = cachedFrozen || fallbackUrl;
+    el.coinImg.alt = winner ? winner.name : "";
+    el.coinSideLabel.textContent = "Выпала сторона " + (side + 1);
+    el.coinWinnerName.textContent = winner ? winner.name : "";
+    el.coinResult.classList.add("show");
+    sfxCoinLand();
+    settleCoinResult(side);
+    app.roundTimer = setTimeout(() => {
+      hideCoinOverlay();
+      done();
+    }, 1650);
+  }, 2420);
+}
+
+function settleCoinResult(side) {
+  const m = app.match;
+  el.coinNote.textContent = "монетка → " + (side + 1);
+  if (!m) return;
+  m.coinPending = false;
+  renderMatch(true);
+  renderPairs();
+}
+
+function advanceRound() {
+  const round = currentRound();
+  if (!round) return;
+  const winners = round.matches.map(m => m.winner).filter(Boolean);
+
+  if (winners.length === 1) {
+    showChampion(winners[0]);
+    return;
+  }
+
+  app.rounds.push({ matches: buildRound(winners) });
+  app.roundIndex = app.rounds.length - 1;
+  app.matchIndex = 0;
+  app.match = null;
+  preloadUpcoming();
+  nextMatch();
+}
+
+function showChampion(emote) {
+  app.running = false;
+  syncPauseVisual(false, true);
+  app.paused = false;
+  clearInterval(app.tickId);
+  app.tickId = null;
+  preloadImage(emote.url, emote.animated).then(finalSrc => {
+    el.imgC.src = finalSrc || emote.url;
+  });
+  el.imgC.src = STATIC_FRAME_CACHE.get(emote.url) || emote.url;
+  el.imgC.alt = emote.name;
+  el.nameC.textContent = emote.name;
+  const byline = emoteByline(emote);
+  el.subC.textContent = (byline ? byline + " · " : "") + "Лучший смайл по мнению чата" + (settings.demo ? " · демо-режим" : " · #" + chat.channel);
+  setScreen("champion");
+  app.screen = "champion";
+  sfxChampion();
+}
+
+function backToSetup(keepChat) {
+  clearInterval(app.tickId);
+  clearTimeout(app.roundTimer);
+  app.tickId = null;
+  app.running = false;
+  syncPauseVisual(false, true);
+  app.paused = false;
+  hideCoinOverlay(true);
+  closeExitConfirm(true);
+  cancelPreload();
+  lobby.active = false;
+  lobby.entries = [];
+  if (lobby.setReady) { lobby.setReady(); lobby.setReady = null; }
+  app.match = null;
+  app.voters.clear();
+  app.rounds = [];
+  app.pool = [];
+  app.screen = "setup";
+  setScreen("setup");
+  if (!keepChat) closeSocket(true);
+  else setChatChip(chat.state === "online" ? "чат: #" + chat.channel : "чат: офлайн", chat.state === "online" ? "online" : "");
+}
+
+/* =========================================================
+   Рендер
+   ========================================================= */
+function setFighter(which, emote) {
+  const img = which === "a" ? el.imgA : el.imgB;
+  const name = which === "a" ? el.nameA : el.nameB;
+  const byline = which === "a" ? el.bylineA : el.bylineB;
+  if (!emote) {
+    img.removeAttribute("src");
+    img.alt = "";
+    img.dataset.emoteSrc = "";
+    img.classList.remove("is-loading");
+    name.textContent = "—";
+    if (byline) byline.textContent = "";
+    return;
+  }
+  swapFighterImage(img, emote);
+  img.alt = emote.name;
+  name.textContent = emote.name;
+  name.title = emote.name + (emote.animated ? " · анимированный" : "");
+  if (byline) {
+    const text = emoteByline(emote);
+    byline.textContent = text;
+    byline.title = text;
+    byline.hidden = !text;
+  }
+}
+
+function renderMatch(resultShown) {
+  const m = app.match;
+  if (!m) return;
+
+  setFighter("a", m.a);
+  setFighter("b", m.b);
+
+  el.fighterA.classList.remove("is-winner", "is-loser");
+  el.fighterB.classList.remove("is-winner", "is-loser");
+  el.fighterA.classList.toggle("is-clickable", settings.demo);
+  el.fighterB.classList.toggle("is-clickable", settings.demo);
+
+  if (resultShown) {
+    const aWin = m.winner === m.a;
+    el.fighterA.classList.toggle("is-winner", aWin);
+    el.fighterB.classList.toggle("is-winner", !aWin);
+    el.fighterA.classList.toggle("is-loser", !aWin);
+    el.fighterB.classList.toggle("is-loser", aWin);
+  }
+
+  const round = currentRound();
+  const label = round ? roundLabel(round, app.roundIndex) : "Раунд";
+  const total = round ? round.matches.filter(x => !x.bye).length : 0;
+  const done = round ? round.matches.filter(x => !x.bye && x.resolved).length : 0;
+  el.roundTitle.innerHTML = "<b>" + label + "</b> · пара " + Math.min(done + (resultShown ? 0 : 1), total || 1) + "/" + (total || 1);
+  el.matchChipText.textContent = settings.demo ? "демо-режим" : "чат: " + (chat.state === "online" ? "#" + chat.channel : "нет связи");
+
+  el.votesA.textContent = "0";
+  el.votesB.textContent = "0";
+  renderVotes();
+  renderTimer(app.remainingMs);
+  syncControls();
+}
+
+function renderVotes() {
+  const [v1, v2] = app.votes;
+  const total = v1 + v2;
+  const p1 = total ? (v1 / total) * 100 : 50;
+  const p2 = 100 - p1;
+
+  el.barA.style.width = p1 + "%";
+  el.barB.style.width = p2 + "%";
+  el.pctA.textContent = Math.round(p1) + "%";
+  el.pctB.textContent = Math.round(p2) + "%";
+  el.cntA.textContent = v1 + " " + plural(v1, "голос", "голоса", "голосов");
+  el.cntB.textContent = v2 + " " + plural(v2, "голос", "голоса", "голосов");
+  el.votesA.textContent = v1;
+  el.votesB.textContent = v2;
+}
+
+function plural(n, one, few, many) {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+
+function renderTimer(ms) {
+  const leftMs = Math.max(0, ms);
+  const seconds = Math.ceil(leftMs / 1000);
+  el.timerValue.textContent = String(seconds);
+  el.timerLabel.textContent = app.paused ? "пауза" : "сек";
+
+  const fraction = app.totalMs > 0 ? leftMs / app.totalMs : 0;
+  const offset = RING_C * (1 - fraction);
+  el.ringProgress.style.strokeDashoffset = String(offset);
+  el.ringWrap.classList.toggle("is-paused", app.paused);
+}
+
+function renderPairs() {
+  const round = currentRound();
+  if (!round) return;
+  const frag = document.createDocumentFragment();
+
+  round.matches.forEach((m, i) => {
+    const row = document.createElement("div");
+    row.className = "pair";
+    const isCurrent = app.match === m && !m.resolved;
+    if (isCurrent) row.classList.add("is-current");
+
+    const aWin = m.resolved && !m.coinPending && m.winner === m.a;
+    const bWin = m.resolved && !m.coinPending && m.winner === m.b;
+
+    const left = document.createElement("span");
+    left.className = "p-side" + (aWin ? " win" : "");
+    left.innerHTML = pairSideHtml(m.a, aWin);
+    if (m.a) {
+      const by = emoteByline(m.a);
+      if (by) left.title = by;
+    }
+
+    const vs = document.createElement("span");
+    vs.className = "p-vs";
+    vs.textContent = m.bye ? "bye" : "vs";
+
+    row.append(left, vs);
+
+    if (!m.bye) {
+      const right = document.createElement("span");
+      right.className = "p-side" + (bWin ? " win" : "");
+      right.innerHTML = pairSideHtml(m.b, bWin);
+      const byB = emoteByline(m.b);
+      if (byB) right.title = byB;
+      row.append(right);
+    } else {
+      const right = document.createElement("span");
+      right.className = "p-side bye";
+      right.textContent = "автопроход";
+      row.append(right);
+    }
+
+    if (m.resolved && !m.coinPending && m.note && !m.bye) {
+      const note = document.createElement("span");
+      note.className = "p-vs";
+      note.textContent = m.note === "жребий: монетка" ? "🎲" : "";
+      if (note.textContent) row.append(note);
+    }
+    row.dataset.index = String(i);
+    frag.append(row);
+  });
+
+  el.pairsList.replaceChildren(frag);
+  const playable = round.matches.filter(m => !m.bye);
+  const done = playable.filter(m => m.resolved).length;
+  el.pairsProgress.textContent = done + "/" + playable.length;
+}
+
+function pairSideHtml(emote, win) {
+  if (!emote) return "<span class='p-name'>—</span>";
+  const rawSrc = emote.mini || emote.url;
+  const cachedFrozen = emote.animated ? STATIC_FRAME_CACHE.get(rawSrc) : null;
+  const src = cachedFrozen || rawSrc;
+  const freezeAttr = (emote.animated && !cachedFrozen)
+    ? " data-freeze-src='" + escapeHtml(rawSrc) + "'"
+    : "";
+  const img = "<img class='p-thumb' src='" + escapeHtml(src) + "'" + freezeAttr + " alt='' loading='lazy' decoding='async' onload='if(this.dataset.freezeSrc){var s=this.dataset.freezeSrc;delete this.dataset.freezeSrc;loadStaticUrl(s,true).then(function(f){if(f&&f!==s)this.src=f;}.bind(this));}'>";
+  const label = "<span class='p-name'>" + escapeHtml(emote.name) + "</span>";
+  return (win ? "<span class='p-check'>✓</span>" : "") + img + label;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+function syncControls() {
+  const active = !!app.match && !app.match.resolved && app.running;
+  el.btnPause.disabled = !active;
+  el.btnFinish.disabled = !active;
+  el.btnPause.textContent = app.paused ? "Продолжить" : "Пауза";
+}
+
+function refreshActiveRoundUI() {
+  if (app.screen !== "arena" || !app.match || app.match.resolved || !app.running) return;
+  renderVotes();
+  renderTimer(app.remainingMs);
+  syncControls();
+  el.matchChipText.textContent = settings.demo
+    ? "демо-режим"
+    : "чат: " + (chat.state === "online" ? "#" + chat.channel : "нет связи");
+}
+
+/* =========================================================
+   Запуск турнира
+   ========================================================= */
+async function handleStart(ev) {
+  if (ev) ev.preventDefault();
+  if (app.busy) return;
+
+  settings.demo = el.swDemo.getAttribute("aria-checked") === "true";
+  settings.seconds = clampSeconds(el.inSeconds.value);
+  settings.channel = normalizeChannel(el.inChannel.value);
+
+  el.inChannel.value = settings.channel;
+  el.inSeconds.value = String(settings.seconds);
+  saveSettings();
+
+  if (!settings.demo && settings.source === "chat") {
+    handleStartChat();
+    return;
+  }
+
+  app.busy = true;
+  el.btnStart.disabled = true;
+
+  try {
+    let pool;
+
+    if (settings.demo) {
+      setFormStatus("Демо-режим: берём встроенный набор 7TV…");
+      pool = shuffle(DEMO_EMOTES.map(toEmote)).slice(0, settings.size);
+      setFormStatus("Демо-набор готов: " + pool.length + " смайлов.", "ok");
+    } else {
+      if (!settings.channel) {
+        throw new Error("Укажите Twitch-канал или включите «Демо без чата».");
+      }
+      setFormStatus("Подключаемся к чату #" + settings.channel + "…");
+      connectChat(settings.channel);
+
+      setFormStatus("Ищем Twitch ID и загружаем 7TV-сет…");
+      const emotes = await loadChannelEmotes(settings.channel);
+
+      if (emotes.length < 2) throw new Error("В наборе меньше двух смайлов — турнир невозможен.");
+
+      pool = shuffle(emotes).slice(0, settings.size);
+      const note = emotes.length < settings.size
+        ? "В наборе только " + emotes.length + " смайлов — играем на всех."
+        : "Загружено " + emotes.length + " смайлов, в сетке " + pool.length + ".";
+      setFormStatus(note, "ok");
+    }
+
+    await startTournament(pool);
+  } catch (err) {
+    const text = err && err.message ? err.message : "Не удалось запустить турнир.";
+    setFormStatus(text, "error");
+    if (!settings.demo) {
+      setChatChip("чат: нет данных 7TV", "error");
+      closeSocket(true);
+    }
+  } finally {
+    app.busy = false;
+    el.btnStart.disabled = false;
+  }
+}
+
+function clampSeconds(value) {
+  let n = Math.round(Number(value));
+  if (!Number.isFinite(n)) n = 30;
+  return Math.max(5, Math.min(300, n));
+}
+
+/* =========================================================
+   Инициализация UI
+   ========================================================= */
+function syncSetupInputs() {
+  el.inChannel.value = settings.channel;
+  el.inSeconds.value = String(settings.seconds);
+  el.chipA.textContent = "1";
+  el.chipB.textContent = "2";
+  el.swDemo.setAttribute("aria-checked", String(settings.demo));
+  for (const b of el.segSize.querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", String(+b.dataset.size === settings.size));
+  }
+  for (const b of el.segSource.querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.source === settings.source));
+  }
+}
+
+function init() {
+  loadSettings();
+  syncSetupInputs();
+  syncSoundButton();
+  setScreen("setup");
+  setChatChip("чат: офлайн", "");
+
+  ["pointerdown", "keydown", "touchstart"].forEach(ev => {
+    document.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+  });
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button, .switch, [role='switch'], .chip-sound");
+    if (t) {
+      refreshActiveRoundUI();
+      sfxClick();
+      pixelUiFeedback(t);
+    }
+  });
+
+  if (el.btnSound) {
+    el.btnSound.addEventListener("click", () => {
+      unlockAudio();
+      setSoundEnabled(!settings.sound);
+    });
+  }
+  if (el.soundRange) {
+    el.soundRange.addEventListener("input", () => {
+      settings.soundVolume = Math.max(0, Math.min(1, Number(el.soundRange.value) / 100));
+      if (!settings.sound) { settings.sound = true; el.btnSound.setAttribute("aria-pressed", "true"); }
+      unlockAudio();
+      saveSettings();
+      syncSoundButton();
+    });
+    el.soundRange.addEventListener("change", () => {
+      if (settings.sound && sfx.ctx && sfx.ctx.state === "suspended") sfx.ctx.resume().catch(() => {});
+    });
+  }
+
+  el.form.addEventListener("submit", handleStart);
+
+  el.segSize.addEventListener("click", e => {
+    const b = e.target.closest("button[data-size]");
+    if (!b) return;
+    settings.size = +b.dataset.size;
+    for (const x of el.segSize.querySelectorAll("button")) {
+      x.setAttribute("aria-pressed", String(x === b));
+    }
+    saveSettings();
+    syncSetupInputs();
+  });
+
+  el.swDemo.addEventListener("click", () => {
+    const next = el.swDemo.getAttribute("aria-checked") !== "true";
+    el.swDemo.setAttribute("aria-checked", String(next));
+    settings.demo = next;
+    el.inChannel.disabled = next;
+    el.inChannel.parentElement.style.opacity = next ? ".5" : "";
+    saveSettings();
+    syncSetupInputs();
+  });
+
+  el.segSource.addEventListener("click", e => {
+    const b = e.target.closest("button[data-source]");
+    if (!b) return;
+    settings.source = b.dataset.source === "chat" ? "chat" : "channel";
+    for (const x of el.segSource.querySelectorAll("button")) {
+      x.setAttribute("aria-pressed", String(x === b));
+    }
+    saveSettings();
+    syncSetupInputs();
+  });
+
+  el.btnLobbyStart.addEventListener("click", launchLobby);
+  el.btnLobbyCancel.addEventListener("click", cancelLobby);
+
+  el.inSeconds.addEventListener("input", () => {
+    settings.seconds = clampSeconds(el.inSeconds.value);
+    saveSettings();
+  });
+  el.inSeconds.addEventListener("change", () => {
+    el.inSeconds.value = String(settings.seconds);
+    syncSetupInputs();
+  });
+  el.inChannel.addEventListener("input", () => {
+    settings.channel = normalizeChannel(el.inChannel.value);
+    saveSettings();
+  });
+  el.inChannel.addEventListener("change", () => {
+    el.inChannel.value = settings.channel;
+    syncSetupInputs();
+  });
+
+  el.btnPause.addEventListener("click", () => {
+    if (!app.match || app.match.resolved) return;
+    if (app.paused) resumeVoting(); else pauseVoting();
+  });
+
+  el.btnFinish.addEventListener("click", () => {
+    if (!app.match || app.match.resolved) return;
+    if (app.paused) resumeVoting();
+    resolveMatch("manual");
+  });
+
+  el.btnExit.addEventListener("click", () => openExitConfirm());
+  el.btnExitCancel.addEventListener("click", () => closeExitConfirm(false));
+  el.btnExitConfirm.addEventListener("click", () => {
+    closeExitConfirm(true);
+    backToSetup(false);
+  });
+  el.exitOverlay.addEventListener("click", e => {
+    if (e.target === el.exitOverlay) closeExitConfirm(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !el.exitOverlay.classList.contains("hidden")) {
+      closeExitConfirm(false);
+    }
+  });
+
+  el.btnToSetup.addEventListener("click", () => backToSetup(false));
+  el.btnAgain.addEventListener("click", () => {
+    if (!app.pool.length) return backToSetup(false);
+    startTournament(app.pool);
+  });
+
+  const demoVote = side => {
+    if (!settings.demo) return;
+    if (!app.match || app.match.resolved || !app.running || app.paused) return;
+    registerVote("demo-viewer", side);
+  };
+  el.fighterA.addEventListener("click", () => demoVote(0));
+  el.fighterB.addEventListener("click", () => demoVote(1));
+
+  document.addEventListener("keydown", e => {
+    if (app.screen !== "arena") return;
+    const tag = (e.target && e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.code === "Space") { e.preventDefault(); el.btnPause.click(); }
+    else if (e.key === "Escape") { backToSetup(false); }
+    else if (settings.demo && (e.key === "1" || e.key === "2")) demoVote(e.key === "1" ? 0 : 1);
+  });
+
+  window.addEventListener("beforeunload", () => closeSocket(true));
+
+  if (settings.demo) {
+    el.inChannel.disabled = true;
+    el.inChannel.parentElement.style.opacity = ".5";
+  }
+}
+
+init();
+</script>
+</body>
+</html>
